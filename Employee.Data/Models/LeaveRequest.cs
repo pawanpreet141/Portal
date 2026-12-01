@@ -41,6 +41,17 @@ namespace Employee.Data.Models
         // Reviewer details
         public User? ReviewerUser { get; set; }
 
+
+        // ANNUAL LEAVE BALANCE DETAILS
+        public int LeaveDays { get; set; }
+
+        public int BeforeLeave { get; set; }
+
+        public int AfterLeave { get; set; }
+
+        public int LeaveYear { get; set; }
+
+
         [NotMapped]
         public string ApplicantName =>
     Employee?.Name

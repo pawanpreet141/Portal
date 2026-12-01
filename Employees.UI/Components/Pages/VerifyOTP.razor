@@ -11,164 +11,409 @@
 
 <PageTitle>Verify OTP</PageTitle>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
+<div class="otp-page">
 
-            <div class="card shadow">
+    <div class="otp-card">
 
-                <div class="card-header text-center">
-                    <h3>Verify OTP</h3>
-                </div>
+        <!-- Icon -->
+        <div class="otp-icon">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
 
-                <div class="card-body">
+        <!-- Heading -->
+        <h2>Verify Your Email</h2>
 
-                    <p class="text-muted text-center">
-                        Enter the 6-digit OTP sent to your email.
-                    </p>
+        <p class="otp-description">
+            We've sent a 6-digit verification code to your email address.
+            Please enter the code below to continue.
+        </p>
 
-                    <div class="mb-3">
-                        <label>Email Address</label>
+        <!-- Email -->
+        <div class="email-box">
+            <i class="bi bi-envelope-fill"></i>
+            <span>@Email</span>
+        </div>
 
-                        <input type="email"
-                               class="form-control"
-                               value="@Email"
-                               readonly />
-                    </div>
+        <!-- OTP Form -->
+        <div class="otp-form">
 
-                    <div class="mb-3">
-                        <label>Enter OTP</label>
+            <label for="otpInput">
+                Enter Verification Code
+            </label>
 
-                        <input type="text"
-                               class="form-control"
-                               placeholder="Enter 6-digit OTP"
-                               maxlength="6"
-                               inputmode="numeric"
-                               @bind="OTP" />
-                    </div>
+            <input id="otpInput"
+                   type="text"
+                   class="otp-input"
+                   placeholder="000000"
+                   maxlength="6"
+                   inputmode="numeric"
+                   autocomplete="one-time-code"
+                   @bind="OTP"
+                   @bind:event="oninput" />
 
-                    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
-                    {
-                        <div class="alert alert-danger">
-                            @ErrorMessage
-                        </div>
-                    }
-
-                    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
-                    {
-                        <div class="alert alert-success">
-                            @SuccessMessage
-                        </div>
-                    }
-
-                    <button class="btn btn-primary w-100"
-                            @onclick="VerifyOtp"
-                            disabled="@IsLoading">
-
-                        @if (IsLoading)
-                        {
-                            <span>Verifying...</span>
-                        }
-                        else
-                        {
-                            <span>Verify OTP</span>
-                        }
-
-                    </button>
-
-                    @* <div class="text-center mt-4">
-
-                        <p class="mb-2">
-                            Resend OTP
-                        </p>
-
-                        @if (RemainingSeconds > 0)
-                        {
-                            <h4 class="text-primary">
-                                @FormattedTime
-                            </h4>
-
-                            <p class="text-muted small">
-                                You can resend OTP when the timer ends.
-                            </p>
-                        }
-                        else
-                        {
-                            <p class="text-success">
-                                You can request a new OTP now.
-                            </p>
-                        }
-
-                        <button class="btn btn-outline-primary w-100"
-                                @onclick="ResendOtp"
-                                disabled="@(RemainingSeconds > 0 || IsResending)">
-
-                            @if (IsResending)
-                            {
-                                <span>Sending...</span>
-                            }
-                            else if (RemainingSeconds > 0)
-                            {
-                                <span>Resend OTP (@FormattedTime)</span>
-                            }
-                            else
-                            {
-                                <span>Resend OTP</span>
-                            }
-
-                        </button>
-
-                    </div> *@
-
-                    <div class="text-center mt-4">
-
-                        <button class="btn btn-outline-primary w-100"
-                                @onclick="ResendOtp"
-                                disabled="@(RemainingSeconds > 0 || IsResending)">
-
-                            @if (IsResending)
-                            {
-                                <span>Sending...</span>
-                            }
-                            else if (RemainingSeconds > 0)
-                            {
-                                <span>Resend OTP (@FormattedTime)</span>
-                            }
-                            else
-                            {
-                                <span>Resend OTP</span>
-                            }
-
-                        </button>
-
-                        @if (RemainingSeconds > 0)
-                        {
-                            <p class="text-muted small mt-2">
-                                You can resend OTP when the timer ends.
-                            </p>
-                        }
-                        else if (!IsResending)
-                        {
-                            <p class="text-success small mt-2">
-                                You can request a new OTP now.
-                            </p>
-                        }
-
-                    </div>
-
-                    <div class="text-center mt-3">
-                        <a href="/forgot-password">
-                            Back
-                        </a>
-                    </div>
-
-                </div>
-
+            <div class="otp-hint">
+                Enter the 6-digit code sent to your email.
             </div>
 
+            <!-- Error Message -->
+            @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+            {
+                <div class="otp-alert error">
+                    <i class="bi bi-exclamation-circle-fill"></i>
+                    <span>@ErrorMessage</span>
+                </div>
+            }
+
+            <!-- Success Message -->
+            @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+            {
+                <div class="otp-alert success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>@SuccessMessage</span>
+                </div>
+            }
+
+            <!-- Verify Button -->
+            <button class="verify-button"
+                    @onclick="VerifyOtp"
+                    disabled="@IsLoading">
+
+                @if (IsLoading)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                    <span>Verifying...</span>
+                }
+                else
+                {
+                    <span>Verify & Continue</span>
+                    <i class="bi bi-arrow-right"></i>
+                }
+
+            </button>
+
         </div>
+
+        <!-- Resend OTP -->
+        <div class="resend-section">
+
+            <p>Didn't receive the code?</p>
+
+            <button class="resend-button"
+                    @onclick="ResendOtp"
+                    disabled="@(RemainingSeconds > 0 || IsResending)">
+
+                @if (IsResending)
+                {
+                    <span>Sending...</span>
+                }
+                else if (RemainingSeconds > 0)
+                {
+                    <i class="bi bi-clock"></i>
+                    <span>Resend OTP in @FormattedTime</span>
+                }
+                else
+                {
+                    <i class="bi bi-arrow-clockwise"></i>
+                    <span>Resend OTP</span>
+                }
+
+            </button>
+
+            @if (RemainingSeconds > 0)
+            {
+                <div class="countdown-text">
+                    Please wait before requesting a new code.
+                </div>
+            }
+            else if (!IsResending)
+            {
+                <div class="countdown-text">
+                    You can request a new OTP now.
+                </div>
+            }
+
+        </div>
+
+        <!-- Back Button -->
+        <div class="otp-footer">
+            <a href="/forgot-password">
+                <i class="bi bi-arrow-left"></i>
+                Back to Forgot Password
+            </a>
+        </div>
+
     </div>
+
+    <!-- Footer -->
+    <div class="otp-bottom-text">
+        <i class="bi bi-shield-check"></i>
+        Your account security is our priority.
+    </div>
+
 </div>
+
+
+<style>
+
+    /* Main Page */
+
+    .otp-page {
+        min-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 15px;
+        background: linear-gradient(135deg, #f0f4ff, #f8faff);
+    }
+
+    /* Card */
+
+    .otp-card {
+        width: 100%;
+        max-width: 460px;
+        background: #ffffff;
+        padding: 40px 35px;
+        border-radius: 18px;
+        box-shadow: 0 12px 45px rgba(30, 64, 175, 0.10);
+        text-align: center;
+    }
+
+    /* Icon */
+
+    .otp-icon {
+        width: 75px;
+        height: 75px;
+        margin: 0 auto 22px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: #eaf0ff;
+        color: #315efb;
+        border-radius: 50%;
+        font-size: 34px;
+    }
+
+    /* Heading */
+
+    .otp-card h2 {
+        font-size: 27px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 12px;
+    }
+
+    .otp-description {
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    /* Email Box */
+
+    .email-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px;
+        background: #f5f7ff;
+        border: 1px solid #e2e8ff;
+        border-radius: 10px;
+        color: #315efb;
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        margin-bottom: 28px;
+    }
+
+    /* Form */
+
+    .otp-form {
+        text-align: left;
+    }
+
+        .otp-form label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 12px;
+        }
+
+    /* OTP Input */
+
+    .otp-input {
+        width: 100%;
+        height: 65px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 11px;
+        outline: none;
+        text-align: center;
+        font-size: 27px;
+        font-weight: 700;
+        letter-spacing: 12px;
+        color: #1e293b;
+        transition: 0.2s ease;
+    }
+
+        .otp-input:focus {
+            border-color: #315efb;
+            box-shadow: 0 0 0 4px rgba(49, 94, 251, 0.10);
+        }
+
+        .otp-input::placeholder {
+            color: #cbd5e1;
+        }
+
+    .otp-hint {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 9px;
+        margin-bottom: 20px;
+    }
+
+    /* Verify Button */
+
+    .verify-button {
+        width: 100%;
+        height: 50px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #315efb, #2448d8);
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        transition: 0.25s ease;
+        cursor: pointer;
+    }
+
+        .verify-button:hover:not(:disabled) {
+            background: linear-gradient(135deg, #2448d8, #1939b7);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(49, 94, 251, 0.25);
+        }
+
+        .verify-button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+    /* Resend OTP */
+
+    .resend-section {
+        margin-top: 27px;
+        padding-top: 23px;
+        border-top: 1px solid #edf0f5;
+    }
+
+        .resend-section p {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+
+    .resend-button {
+        background: transparent;
+        border: none;
+        color: #315efb;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .resend-button:disabled {
+            color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+    .countdown-text {
+        font-size: 12px;
+        color: #94a3b8;
+        margin-top: 8px;
+    }
+
+    /* Alert Messages */
+
+    .otp-alert {
+        padding: 11px 13px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 17px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        overflow-wrap: anywhere;
+    }
+
+        .otp-alert.error {
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+        }
+
+        .otp-alert.success {
+            color: #15803d;
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+        }
+
+    /* Footer */
+
+    .otp-footer {
+        margin-top: 25px;
+    }
+
+        .otp-footer a {
+            text-decoration: none;
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+            .otp-footer a:hover {
+                color: #315efb;
+            }
+
+    .otp-bottom-text {
+        margin-top: 22px;
+        color: #94a3b8;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .otp-bottom-text i {
+            color: #16a34a;
+        }
+
+    /* Responsive */
+
+    @@media (max-width: 480px) {
+
+        .otp-card {
+            padding: 30px 22px;
+        }
+
+            .otp-card h2 {
+                font-size: 23px;
+            }
+
+        .otp-input {
+            height: 58px;
+            font-size: 24px;
+            letter-spacing: 9px;
+        }
+    }
+
+</style>
+
 
 @code {
 
@@ -201,7 +446,6 @@
             return;
         }
 
-        // Get actual cooldown from backend.
         RemainingSeconds =
             await Api.GetOtpResendWaitSeconds(Email.Trim());
 
@@ -224,7 +468,8 @@
     {
         try
         {
-            while (RemainingSeconds > 0 && !token.IsCancellationRequested)
+            while (RemainingSeconds > 0 &&
+                   !token.IsCancellationRequested)
             {
                 await Task.Delay(1000, token);
 
@@ -269,7 +514,8 @@
             {
                 OTP = string.Empty;
 
-                SuccessMessage = "A new OTP has been sent to your email.";
+                SuccessMessage =
+                    "A new OTP has been sent to your email.";
 
                 RemainingSeconds = 30;
 
@@ -279,7 +525,6 @@
             {
                 ErrorMessage = result.Message;
 
-                // Synchronize timer with server if request was too early.
                 if (result.RetryAfterSeconds > 0)
                 {
                     RemainingSeconds = result.RetryAfterSeconds;
@@ -289,7 +534,8 @@
         }
         catch
         {
-            ErrorMessage = "Unable to resend OTP. Please try again.";
+            ErrorMessage =
+                "Unable to resend OTP. Please try again.";
         }
         finally
         {
@@ -313,7 +559,8 @@
             OTP.Length != 6 ||
             !OTP.All(char.IsDigit))
         {
-            ErrorMessage = "Please enter a valid 6-digit OTP.";
+            ErrorMessage =
+                "Please enter a valid 6-digit OTP.";
             return;
         }
 
@@ -341,7 +588,8 @@
         }
         catch
         {
-            ErrorMessage = "Something went wrong. Please try again.";
+            ErrorMessage =
+                "Something went wrong. Please try again.";
         }
         finally
         {
@@ -357,4 +605,6 @@
 
         return ValueTask.CompletedTask;
     }
+
 }
+

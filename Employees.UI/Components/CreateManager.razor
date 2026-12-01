@@ -1,6 +1,7 @@
 ﻿@page "/create-manager"
 @layout Employees.UI.Components.Layout.Layout
 @rendermode InteractiveServer
+
 @using Employees.UI.Services
 @inject HttpClientWrapper Api
 @inject UserSession Session
@@ -8,76 +9,356 @@
 
 <PageTitle>Create Manager</PageTitle>
 
-<div class="container mt-4">
-    <div class="card shadow mx-auto" style="max-width:600px">
-        <div class="card-header">
-            <h3>Create Manager</h3>
-            <p>Admin: @Session.Name</p>
+<div class="manager-page">
+
+    <div class="manager-card">
+
+        <!-- Header -->
+        <div class="manager-header">
+            <div class="header-icon">
+                <i class="bi bi-person-badge-fill"></i>
+            </div>
+
+            <h2>Create Manager</h2>
+            <p>Add a new manager to your organization</p>
+
+            <div class="admin-info">
+                <i class="bi bi-shield-check"></i>
+                Logged in as Admin: <strong>@Session.Name</strong>
+            </div>
         </div>
 
-        <div class="card-body">
-            <div class="mb-3">
-                <label>Name</label>
-                <input class="form-control" @bind="Name" />
+        <!-- Form -->
+        <div class="manager-body">
+
+            <div class="section-title">
+                <h5>Manager Information</h5>
+                <p>Enter the manager's account details below.</p>
             </div>
 
-            <div class="mb-3">
-                <label>Email</label>
-                <input class="form-control" type="email" @bind="Email" />
-            </div>
+            <EditForm Model="@Manager" OnValidSubmit="CreateManagerAccount">
+                <DataAnnotationsValidator />
 
-            <div class="mb-3">
-                <label>Password</label>
-                <input class="form-control" type="password" @bind="Password" />
-            </div>
+                <!-- Name -->
+                <div class="form-group">
+                    <label>Full Name</label>
 
+                    <div class="input-wrapper">
+                        <i class="bi bi-person"></i>
+                        <InputText class="form-control"
+                                   @bind-Value="Manager.Name"
+                                   placeholder="Enter manager name" />
+                    </div>
 
-            @if (!string.IsNullOrWhiteSpace(Message))
-            {
-                <div class="alert @(IsSuccess ? "alert-success" : "alert-danger")">
-                    @Message
+                    <ValidationMessage For="@(() => Manager.Name)" />
                 </div>
-            }
 
-            <button class="btn btn-primary w-100"
-                    @onclick="CreateManagerAccount"
+                <!-- Email -->
+                <div class="form-group">
+                    <label>Email Address</label>
+
+                    <div class="input-wrapper">
+                        <i class="bi bi-envelope"></i>
+                        <InputText class="form-control"
+                                   type="email"
+                                   @bind-Value="Manager.Email"
+                                   placeholder="Enter email address" />
+                    </div>
+
+                    <ValidationMessage For="@(() => Manager.Email)" />
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label>Password</label>
+
+                    <div class="input-wrapper">
+                        <i class="bi bi-lock"></i>
+
+                        <InputText class="form-control"
+                                   type="@(ShowPassword ? "text" : "password")"
+                                   @bind-Value="Manager.Password"
+                                   placeholder="Enter password" />
+
+                        <button type="button"
+                                class="password-toggle"
+                                @onclick="TogglePassword">
+                            <i class="bi @(ShowPassword ? "bi-eye-slash" : "bi-eye")"></i>
+                        </button>
+                    </div>
+
+                    <ValidationMessage For="@(() => Manager.Password)" />
+                </div>
+
+                <!-- Message -->
+                @if (!string.IsNullOrWhiteSpace(Message))
+                {
+                    <div class="alert @(IsSuccess ? "alert-success" : "alert-danger")">
+                        <i class="bi @(IsSuccess ? "bi-check-circle-fill" : "bi-exclamation-circle-fill")"></i>
+                        @Message
+                    </div>
+                }
+
+                <!-- Submit -->
+
+                <button type="submit"
+                        class="create-btn"
+                        disabled="@IsBusy">
+
+                    @if (IsBusy)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        <span>Creating Manager...</span>
+                    }
+                    else
+                    {
+                        <span>
+                            <i class="bi bi-person-plus-fill me-2"></i>
+                            Create Manager Account
+                        </span>
+                    }
+
+                </button>
+
+            </EditForm>
+
+            <button class="logout-btn"
+                    @onclick="Logout"
                     disabled="@IsBusy">
-                Create Manager
-            </button>
-
-            <button class="btn btn-outline-secondary w-100 mt-2"
-                    @onclick="Logout">
+                <i class="bi bi-box-arrow-left me-2"></i>
                 Logout
             </button>
+
+            <div class="footer-text">
+                Employee Management System
+            </div>
+
         </div>
     </div>
 </div>
 
+<style>
+    .manager-page {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 35px 15px;
+        background: linear-gradient(135deg, #eef2ff, #e0e7ff, #f8fafc);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .manager-card {
+        width: 100%;
+        max-width: 520px;
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(31, 41, 55, 0.13);
+    }
+
+    .manager-header {
+        background: linear-gradient(135deg, #1e3a8a, #2563eb);
+        color: white;
+        padding: 35px 25px 30px;
+        text-align: center;
+    }
+
+    .header-icon {
+        width: 70px;
+        height: 70px;
+        background: rgba(255,255,255,0.17);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-size: 32px;
+    }
+
+    .manager-header h2 {
+        font-size: 27px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .manager-header p {
+        color: #dbeafe;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .admin-info {
+        background: rgba(255,255,255,0.15);
+        padding: 11px;
+        border-radius: 8px;
+        font-size: 13px;
+    }
+
+        .admin-info i {
+            margin-right: 5px;
+        }
+
+    .manager-body {
+        padding: 30px;
+    }
+
+    .section-title {
+        margin-bottom: 25px;
+    }
+
+        .section-title h5 {
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .section-title p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+    .form-group {
+        margin-bottom: 21px;
+    }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+    .input-wrapper {
+        display: flex;
+        align-items: center;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        padding: 0 13px;
+        transition: 0.2s;
+    }
+
+        .input-wrapper:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+        }
+
+        .input-wrapper > i {
+            color: #64748b;
+            font-size: 17px;
+        }
+
+        .input-wrapper .form-control {
+            border: none;
+            box-shadow: none;
+            padding: 13px 12px;
+            font-size: 14px;
+        }
+
+            .input-wrapper .form-control:focus {
+                outline: none;
+            }
+
+    .password-toggle {
+        border: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .validation-message {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .create-btn {
+        width: 100%;
+        padding: 13px;
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+        border: none;
+        border-radius: 9px;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        transition: 0.2s;
+        margin-top: 5px;
+    }
+
+        .create-btn:hover:not(:disabled) {
+            background: #1e40af;
+            transform: translateY(-1px);
+        }
+
+        .create-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+    .logout-btn {
+        width: 100%;
+        padding: 11px;
+        margin-top: 13px;
+        background: white;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        color: #475569;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+        .logout-btn:hover {
+            background: #f1f5f9;
+            color: #dc2626;
+        }
+
+    .footer-text {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 25px;
+    }
+
+    @@media (max-width: 576px) {
+        .manager-body {
+            padding: 22px;
+        }
+
+        .manager-header h2 {
+            font-size: 23px;
+        }
+    }
+</style>
+
 @code {
-    private string Name = string.Empty;
-    private string Email = string.Empty;
-    private string Password = string.Empty;
+    private ManagerModel Manager = new();
+
     private string Message = string.Empty;
+
     private bool IsSuccess;
     private bool IsBusy;
+    private bool ShowPassword;
 
     protected override void OnInitialized()
     {
-        Console.WriteLine($"IsLoggedIn: {Session.IsLoggedIn}");
-        Console.WriteLine($"User: {Session.Name}");
-        Console.WriteLine($"Role: '{Session.Role}'");
-
         if (!Session.IsLoggedIn ||
-                !string.Equals(
-                    Session.Role?.Trim(),
-                    "Admin",
-                    StringComparison.OrdinalIgnoreCase))
+            !string.Equals(
+                Session.Role?.Trim(),
+                "Admin",
+                StringComparison.OrdinalIgnoreCase))
         {
             Navigation.NavigateTo("/login");
         }
     }
 
-   
+    private void TogglePassword()
+    {
+        ShowPassword = !ShowPassword;
+    }
+
     private async Task CreateManagerAccount()
     {
         Message = string.Empty;
@@ -92,13 +373,8 @@
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(Name) ||
-            string.IsNullOrWhiteSpace(Email) ||
-            string.IsNullOrWhiteSpace(Password))
-        {
-            Message = "All fields are required.";
+        if (IsBusy)
             return;
-        }
 
         IsBusy = true;
 
@@ -107,9 +383,9 @@
             var result = await Api.CreateManager(
                 new CreateManagerRequest
                 {
-                    Name = Name,
-                    Email = Email,
-                    Password = Password,
+                    Name = Manager.Name,
+                    Email = Manager.Email,
+                    Password = Manager.Password
                 });
 
             IsSuccess = result.Success;
@@ -117,8 +393,17 @@
 
             if (result.Success)
             {
+                Manager = new ManagerModel();
+
+                await Task.Delay(1000);
+
                 Navigation.NavigateTo("/manager-login");
             }
+        }
+        catch (Exception ex)
+        {
+            IsSuccess = false;
+            Message = "Unable to create manager. " + ex.Message;
         }
         finally
         {
@@ -130,5 +415,25 @@
     {
         Session.Logout();
         Navigation.NavigateTo("/login");
+    }
+
+    public class ManagerModel
+    {
+        [System.ComponentModel.DataAnnotations.Required(
+            ErrorMessage = "Please enter manager name.")]
+        public string Name { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(
+            ErrorMessage = "Please enter email address.")]
+        [System.ComponentModel.DataAnnotations.EmailAddress(
+            ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [System.ComponentModel.DataAnnotations.Required(
+            ErrorMessage = "Please enter password.")]
+        [System.ComponentModel.DataAnnotations.MinLength(
+            6,
+            ErrorMessage = "Password must contain at least 6 characters.")]
+        public string Password { get; set; } = string.Empty;
     }
 }

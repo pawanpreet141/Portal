@@ -33,5 +33,13 @@
         public string ApplicantName { get; set; } = "-";
 
         public string? ReviewerName { get; set; }
+
+        public int LeaveDays { get; set; }
+
+        public int BeforeLeave { get; set; }
+
+        public int AfterLeave { get; set; }
+
+        public int LeaveYear { get; set; }
     }
 }

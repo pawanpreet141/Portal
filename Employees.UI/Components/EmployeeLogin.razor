@@ -1,5 +1,5 @@
 ﻿@page "/employee-login"
-
+@layout Employees.UI.Components.Layout.Layout
 @using Employees.UI.Services
 @using System.ComponentModel.DataAnnotations
 
@@ -10,63 +10,422 @@
 
 <PageTitle>Employee Login</PageTitle>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5 col-lg-4">
-            <div class="card shadow">
+<div class="login-page">
+    <div class="login-container">
 
-                <div class="card-header bg-primary text-white text-center">
-                    <h4>Employee Login</h4>
+        <!-- Left Branding Section -->
+        <div class="login-brand">
+            <div class="brand-content">
+                <div class="brand-icon">
+                    <i class="bi bi-people-fill"></i>
                 </div>
 
-                <div class="card-body p-4">
+                <h1>Employee Portal</h1>
 
-                    <EditForm Model="@loginModel"
-                              OnValidSubmit="HandleLogin">
+                <p>
+                    Welcome to your employee workspace.
+                    Manage your profile, access your dashboard,
+                    and stay connected with your organization.
+                </p>
 
-                        <DataAnnotationsValidator />
-                        <ValidationSummary />
+                <div class="brand-features">
+                    <div>
+                        <i class="bi bi-shield-check"></i>
+                        Secure Login
+                    </div>
+                    <div>
+                        <i class="bi bi-person-workspace"></i>
+                        Employee Dashboard
+                    </div>
+                    <div>
+                        <i class="bi bi-clock-history"></i>
+                        Easy Access
+                    </div>
+                </div>
+            </div>
 
-                        <div class="mb-3">
-                            <label>Email Address</label>
+            <div class="brand-footer">
+                © 2026 Employee Management System
+            </div>
+        </div>
+
+        <!-- Right Login Section -->
+        <div class="login-form-section">
+
+            <div class="login-form-wrapper">
+
+                <div class="mobile-logo">
+                    <i class="bi bi-people-fill"></i>
+                    Employee Portal
+                </div>
+
+                <div class="form-heading">
+                    <span class="welcome-text">WELCOME BACK</span>
+                    <h2>Employee Login</h2>
+                    <p>Enter your credentials to access your account.</p>
+                </div>
+
+                <EditForm Model="@loginModel"
+                          OnValidSubmit="HandleLogin">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-4">
+                        <label class="form-label">Email Address</label>
+
+                        <div class="input-group custom-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope"></i>
+                            </span>
 
                             <InputText class="form-control"
                                        type="email"
+                                       placeholder="Enter your email"
                                        @bind-Value="loginModel.Email" />
-
                         </div>
 
-                        <div class="mb-3">
-                            <label>Password</label>
+                        <ValidationMessage For="@(() => loginModel.Email)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+
+                        <div class="input-group custom-input">
+                            <span class="input-group-text">
+                                <i class="bi bi-lock"></i>
+                            </span>
 
                             <InputText class="form-control"
                                        type="password"
+                                       placeholder="Enter your password"
                                        @bind-Value="loginModel.Password" />
-
                         </div>
 
-                        @if (!string.IsNullOrWhiteSpace(message))
+                        <ValidationMessage For="@(() => loginModel.Password)" />
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(message))
+                    {
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            @message
+                        </div>
+                    }
+
+                    <button type="submit"
+                            class="btn login-btn"
+                            disabled="@isBusy">
+
+                        @if (isBusy)
                         {
-                            <div class="alert alert-danger">
-                                @message
-                            </div>
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                           <span>Logging in...</span>
+                        }
+                        else
+                        {
+                            <span>Sign In</span>
+                            <i class="bi bi-arrow-right ms-2"></i>
                         }
 
-                        <button type="submit"
-                                class="btn btn-primary w-100"
-                                disabled="@isBusy">
+                    </button>
 
-                            @(isBusy ? "Logging in..." : "Login")
+                </EditForm>
 
-                        </button>
-
-                    </EditForm>
-
+                <div class="login-security">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    Your login information is securely protected.
                 </div>
+
             </div>
+
         </div>
+
     </div>
 </div>
+
+<style>
+
+    .login-page {
+        min-height: 100vh;
+        background: #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 15px;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 1050px;
+        min-height: 620px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 15px 50px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Branding */
+
+    .login-brand {
+        background: linear-gradient(145deg, #123c83, #1769aa);
+        color: white;
+        padding: 65px 45px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .login-brand::before {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            right: -120px;
+            top: -100px;
+        }
+
+        .login-brand::after {
+            content: "";
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            border: 1px solid rgba(255,255,255,.12);
+            border-radius: 50%;
+            left: -130px;
+            bottom: -100px;
+        }
+
+    .brand-content {
+        position: relative;
+        z-index: 1;
+        margin-top: 45px;
+    }
+
+    .brand-icon {
+        width: 75px;
+        height: 75px;
+        background: rgba(255,255,255,.15);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin-bottom: 30px;
+    }
+
+    .brand-content h1 {
+        font-size: 35px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .brand-content p {
+        color: #dceafe;
+        font-size: 15px;
+        line-height: 1.9;
+        max-width: 380px;
+    }
+
+    .brand-features {
+        margin-top: 45px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+        .brand-features div {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            font-size: 14px;
+            color: #e5efff;
+        }
+
+        .brand-features i {
+            font-size: 20px;
+        }
+
+    .brand-footer {
+        font-size: 12px;
+        color: #d0e2ff;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Login form */
+
+    .login-form-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 50px 45px;
+    }
+
+    .login-form-wrapper {
+        width: 100%;
+        max-width: 370px;
+    }
+
+    .form-heading {
+        margin-bottom: 38px;
+    }
+
+    .welcome-text {
+        color: #2563eb;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .form-heading h2 {
+        font-size: 30px;
+        font-weight: 700;
+        color: #172554;
+        margin-top: 12px;
+        margin-bottom: 10px;
+    }
+
+    .form-heading p {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .form-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 9px;
+    }
+
+    .custom-input {
+        border: 1px solid #dbe3ef;
+        border-radius: 9px;
+        overflow: hidden;
+        transition: .3s;
+    }
+
+        .custom-input:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.10);
+        }
+
+        .custom-input .input-group-text {
+            background: #f8fafc;
+            border: none;
+            color: #64748b;
+            padding: 12px 15px;
+        }
+
+        .custom-input .form-control {
+            border: none;
+            box-shadow: none;
+            padding: 13px 10px;
+            font-size: 14px;
+        }
+
+            .custom-input .form-control:focus {
+                box-shadow: none;
+            }
+
+    .login-btn {
+        width: 100%;
+        padding: 14px;
+        margin-top: 20px;
+        background: linear-gradient(90deg, #1d4ed8, #2563eb);
+        color: white;
+        border-radius: 9px;
+        font-weight: 600;
+        font-size: 15px;
+        border: none;
+        transition: .3s;
+    }
+
+        .login-btn:hover:not(:disabled) {
+            background: #1e40af;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(37,99,235,.25);
+        }
+
+        .login-btn:disabled {
+            opacity: .7;
+            cursor: not-allowed;
+        }
+
+    .login-security {
+        margin-top: 35px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+        text-align: center;
+        color: #64748b;
+        font-size: 12px;
+    }
+
+        .login-security i {
+            color: #16a34a;
+            margin-right: 5px;
+        }
+
+    .mobile-logo {
+        display: none;
+    }
+
+    .validation-message {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    /* Responsive */
+
+    @@media(max - width: 768px)
+
+    {
+
+        .login-page {
+            padding: 15px;
+        }
+
+        .login-container {
+            grid-template-columns: 1fr;
+            max-width: 480px;
+        }
+
+        .login-brand {
+            display: none;
+        }
+
+        .login-form-section {
+            padding: 45px 25px;
+        }
+
+        .mobile-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1d4ed8;
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 40px;
+        }
+
+            .mobile-logo i {
+                font-size: 27px;
+            }
+
+        .form-heading h2 {
+            font-size: 26px;
+        }
+    }
+
+</style>
 
 @code {
 
@@ -114,7 +473,6 @@
                 return;
             }
 
-            // Save employee session
             UserSession.Login(
                 result.Id,
                 result.Name,
@@ -123,10 +481,8 @@
                 result.Department,
                 result.Token);
 
-            // Update authentication state
             AuthProvider.NotifyUserLogin();
 
-            // Navigate to employee dashboard
             Navigation.NavigateTo("/employee-dashboard");
         }
         catch (Exception ex)
@@ -142,7 +498,7 @@
     private class LoginModel
     {
         [Required(ErrorMessage = "Email is required.")]
-        [EmailAddress]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
         public string Email { get; set; } = "";
 
         [Required(ErrorMessage = "Password is required.")]

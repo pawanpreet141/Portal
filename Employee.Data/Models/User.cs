@@ -20,6 +20,10 @@
 
         public int? ManagerId { get; set; }
 
+        public int TotalLeaves { get; set; } = 12;
+
+        public int LeaveYear { get; set; } = DateTime.Now.Year;
+
         public ICollection<Employee1> Employees { get; set; }
             = new List<Employee1>();
     }

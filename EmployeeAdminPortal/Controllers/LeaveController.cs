@@ -137,7 +137,7 @@ namespace Employee.API.Controllers
         }
 
 
-        
+
         // MANAGER APPLIES FOR LEAVE TO ADMIN
         [Authorize(Roles = "Manager")]
         [HttpPost("apply-for-admin")]
@@ -235,4 +235,3 @@ namespace Employee.API.Controllers
         }
     }
 }
-

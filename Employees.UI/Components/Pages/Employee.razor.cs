@@ -251,6 +251,21 @@ namespace Employees.UI.Components.Pages
             }
         }
 
+
+        private string searchText = string.Empty;
+
+        private IEnumerable<Employee1> FilteredEmployees =>
+            (employees ?? new List<Employee1>())
+            .Where(e =>
+                string.IsNullOrWhiteSpace(searchText) ||
+                (e.Name?.Contains(searchText,
+                    StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Email?.Contains(searchText,
+                    StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (e.Team?.Contains(searchText,
+                    StringComparison.OrdinalIgnoreCase) ?? false));
+
+
         // CANCEL FORM
 
         private void Cancel()

@@ -9,11 +9,11 @@
 
 <PageTitle>Employee Dashboard</PageTitle>
 
-<div class="container mt-5">
+<div class="employee-dashboard">
 
     @if (!UserSession.IsLoggedIn)
     {
-        <div class="alert alert-warning">
+        <div class="alert alert-warning m-4">
             Please login first.
         </div>
     }
@@ -22,87 +22,753 @@
         "Employee",
         StringComparison.OrdinalIgnoreCase))
     {
-        <div class="alert alert-danger">
+        <div class="alert alert-danger m-4">
             You are not authorized to access this dashboard.
         </div>
     }
     else
     {
-        <div class="card shadow">
+        <!-- SIDEBAR -->
+        <aside class="employee-sidebar">
 
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-
-                <h3 class="mb-0">Employee Dashboard</h3>
-
-                <button class="btn btn-light btn-sm"
-                        @onclick="Logout">
-
-                    <i class="bi bi-box-arrow-right me-1"></i>
-                    Logout
-
-                </button>
-
+            <div class="employee-brand">
+                <div class="brand-icon">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                </div>
+                <div>
+                    <h4>EMS Portal</h4>
+                    <small>Employee Management</small>
+                </div>
             </div>
 
-            <div class="card-body">
+            <div class="employee-profile">
+                <div class="profile-avatar">
+                    @((UserSession.Name?.Length > 0)
+                        ? UserSession.Name.Substring(0, 1).ToUpper()
+                        : "E")
+                </div>
+                <div>
+                    <strong>@UserSession.Name</strong>
+                    <small>Employee</small>
+                </div>
+            </div>
 
-                <h4>Welcome, @UserSession.Name!</h4>
+            <div class="sidebar-heading">MAIN MENU</div>
 
-                <div class="alert alert-success mt-3">
-                    Login successful.
+            <a href="/employee-dashboard" class="employee-nav active">
+                <i class="bi bi-speedometer2"></i>
+                Dashboard
+            </a>
+
+            <!-- ONLY ONE APPLY LEAVE LINK -->
+            <a href="/apply-leave" class="employee-nav">
+                <i class="bi bi-calendar-plus"></i>
+                Apply Leave
+            </a>
+
+            <a href="/my-leaves" class="employee-nav">
+                <i class="bi bi-calendar-check"></i>
+                My Leave Requests
+            </a>
+
+            <div class="sidebar-heading">MY ACCOUNT</div>
+
+            <a href="#my-profile" class="employee-nav">
+                <i class="bi bi-person-circle"></i>
+                My Profile
+            </a>
+
+            <div class="sidebar-bottom">
+                <button class="employee-logout" @onclick="Logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    Logout
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="employee-main">
+
+            <!-- HEADER -->
+            <header class="employee-header">
+
+                <div>
+                    <h2>Employee Dashboard</h2>
+                    <p>Welcome back, @UserSession.Name! Have a productive day.</p>
                 </div>
 
-                <hr />
+                <div class="header-right">
+                    <span class="employee-role">
+                        <i class="bi bi-shield-check"></i>
+                        Employee
+                    </span>
 
-                <h5>My Profile</h5>
+                    <div class="header-avatar">
+                        @((UserSession.Name?.Length > 0)
+                            ? UserSession.Name.Substring(0, 1).ToUpper()
+                            : "E")
+                    </div>
+                </div>
 
-                <p>
-                    <strong>Name:</strong>
-                    @UserSession.Name
-                </p>
+            </header>
 
-                <p>
-                    <strong>Email:</strong>
-                    @UserSession.Email
-                </p>
+            <!-- WELCOME BANNER -->
+            <section class="employee-welcome">
 
-                <p>
-                    <strong>Role:</strong>
-                    @UserSession.Role
-                </p>
+                <div>
+                    <span class="welcome-tag">EMPLOYEE PORTAL</span>
 
-                <p>
-                    <strong>Department:</strong>
-                    @UserSession.Department
-                </p>
+                    <h2>Hello, @UserSession.Name!</h2>
 
-                <hr />
+                    <p>
+                        Manage your profile, check your leave applications
+                        and track your leave requests from one place.
+                    </p>
+                </div>
 
-                <h5 class="mb-3">Leave Management</h5>
+                <div class="welcome-illustration">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
 
-                <button class="btn btn-primary"
-                        @onclick="ApplyLeave">
+            </section>
 
-                    <i class="bi bi-calendar-plus me-2"></i>
-                    Apply Leave
 
-                </button>
+            <!-- PROFILE SECTION -->
+            <section class="employee-section" id="my-profile">
 
-                <button class="btn btn-success ms-2"
-                        @onclick="ViewMyLeaves">
+                <div class="section-title">
+                    <div>
+                        <h4>My Profile</h4>
+                        <p>Your registered employee information.</p>
+                    </div>
 
-                    <i class="bi bi-calendar-check me-2"></i>
-                    My Leave Requests
+                    <span class="verified-badge">
+                        <i class="bi bi-patch-check-fill me-1"></i>
+                        Active Session
+                    </span>
+                </div>
 
-                </button>
+                <div class="profile-card">
 
-                <hr />
+                    <div class="profile-card-header">
 
-            </div>
-        </div>
+                        <div class="large-avatar">
+                            @((UserSession.Name?.Length > 0)
+                                ? UserSession.Name.Substring(0, 1).ToUpper()
+                                : "E")
+                        </div>
+
+                        <div>
+                            <h5>@UserSession.Name</h5>
+                            <span>Employee Account</span>
+                        </div>
+
+                    </div>
+
+                    <div class="row g-4 profile-details">
+
+                        <div class="col-md-6">
+                            <div class="detail-box">
+                                <div class="detail-icon">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <div>
+                                    <small>FULL NAME</small>
+                                    <strong>@UserSession.Name</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-box">
+                                <div class="detail-icon">
+                                    <i class="bi bi-envelope"></i>
+                                </div>
+                                <div>
+                                    <small>EMAIL ADDRESS</small>
+                                    <strong>@UserSession.Email</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-box">
+                                <div class="detail-icon">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <div>
+                                    <small>ROLE</small>
+                                    <strong>@UserSession.Role</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="detail-box">
+                                <div class="detail-icon">
+                                    <i class="bi bi-building"></i>
+                                </div>
+                                <div>
+                                    <small>DEPARTMENT</small>
+                                    <strong>@UserSession.Department</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer class="employee-footer">
+                <span>EMS Portal</span>
+                <span>Employee Dashboard</span>
+            </footer>
+
+        </main>
     }
 
 </div>
+
+<style>
+
+    /* MAIN */
+    .employee-dashboard {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f6fb;
+        color: #263247;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* SIDEBAR */
+    .employee-sidebar {
+        width: 255px;
+        min-width: 255px;
+        background: #17243b;
+        color: white;
+        padding: 25px 16px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .employee-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 8px 30px;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        background: #4776e6;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+    }
+
+    .employee-brand h4 {
+        font-size: 19px;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .employee-brand small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .employee-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 10px;
+        background: #23334e;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .profile-avatar, .header-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #4776e6;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .employee-profile strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .employee-profile small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-heading {
+        font-size: 10px;
+        font-weight: 700;
+        color: #8292aa;
+        letter-spacing: 1px;
+        padding: 12px 10px;
+    }
+
+    .employee-nav {
+        color: #c4cede;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        margin-bottom: 5px;
+        transition: .2s;
+    }
+
+        .employee-nav i {
+            font-size: 17px;
+        }
+
+        .employee-nav:hover,
+        .employee-nav.active {
+            background: #344b70;
+            color: white;
+        }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 30px;
+    }
+
+    .employee-logout {
+        width: 100%;
+        padding: 12px;
+        background: #3a2935;
+        color: #ffb8bd;
+        border: none;
+        border-radius: 9px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .employee-logout:hover {
+            background: #653442;
+        }
+
+    /* MAIN CONTENT */
+    .employee-main {
+        flex: 1;
+        min-width: 0;
+        padding: 25px 35px;
+    }
+
+    .employee-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+        .employee-header h2 {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .employee-header p {
+            color: #8490a2;
+            font-size: 13px;
+            margin: 0;
+        }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .employee-role {
+        background: #e8efff;
+        color: #3865c7;
+        padding: 9px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* WELCOME BANNER */
+    .employee-welcome {
+        background: linear-gradient(110deg, #3459a9, #6589e5);
+        padding: 35px;
+        border-radius: 16px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .welcome-tag {
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: #d5e2ff;
+    }
+
+    .employee-welcome h2 {
+        font-size: 27px;
+        font-weight: 700;
+        margin: 12px 0;
+    }
+
+    .employee-welcome p {
+        font-size: 13px;
+        color: #e0e9ff;
+        max-width: 520px;
+        margin: 0;
+    }
+
+    .welcome-illustration {
+        font-size: 90px;
+        opacity: .3;
+        padding: 0 25px;
+    }
+
+    /* SECTIONS */
+    .employee-section {
+        margin-top: 28px;
+    }
+
+    .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+        .section-title h4 {
+            font-weight: 700;
+            font-size: 19px;
+            margin-bottom: 5px;
+        }
+
+        .section-title p {
+            color: #8a95a7;
+            font-size: 12px;
+            margin: 0;
+        }
+
+</style>
+
+
+
+    
+<style>
+
+    /* ACTION CARD */
+    .employee-action {
+        background: white;
+        padding: 25px;
+        border-radius: 13px;
+        height: 100%;
+        border: 1px solid #edf0f5;
+        transition: .25s;
+    }
+
+        .employee-action:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(30, 50, 90, .09);
+        }
+
+    .action-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+    }
+
+    .action-green .action-icon {
+        background: #e3f7ee;
+        color: #20a36b;
+    }
+
+    .employee-action h5 {
+        margin-top: 18px;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .employee-action p {
+        color: #8792a4;
+        font-size: 12px;
+        min-height: 36px;
+    }
+
+    .employee-action button {
+        border: none;
+        background: transparent;
+        color: #4776e6;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    /* PROFILE */
+    .profile-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .profile-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 23px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .large-avatar {
+        width: 55px;
+        height: 55px;
+        background: #e8efff;
+        color: #4776e6;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .profile-card-header h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .profile-card-header span {
+        color: #929daf;
+        font-size: 12px;
+    }
+
+    .profile-details {
+        padding: 25px;
+    }
+
+    .detail-box {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .detail-icon {
+        width: 42px;
+        height: 42px;
+        background: #f0f3fa;
+        color: #4776e6;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+    }
+
+    .detail-box small {
+        display: block;
+        color: #929daf;
+        font-size: 9px;
+        letter-spacing: .7px;
+        margin-bottom: 5px;
+    }
+
+    .detail-box strong {
+        display: block;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .verified-badge {
+        background: #e3f7ee;
+        color: #20a36b;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    /* LEAVE MANAGEMENT */
+    .leave-info-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .leave-info-icon {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        background: #e9efff;
+        color: #4776e6;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+    }
+
+    .leave-info-content {
+        flex: 1;
+    }
+
+        .leave-info-content h5 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .leave-info-content p {
+            color: #8792a4;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    .leave-info-card button {
+        background: #4776e6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 11px 15px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+        .leave-info-card button:hover {
+            background: #3459a9;
+        }
+
+    /* FOOTER */
+    .employee-footer {
+        display: flex;
+        justify-content: space-between;
+        padding: 25px 0 10px;
+        margin-top: 25px;
+        border-top: 1px solid #e7eaf0;
+        color: #929daf;
+        font-size: 11px;
+    }
+
+    /* RESPONSIVE */
+    @@media (max-width: 992px) {
+        .employee-sidebar {
+            width: 215px;
+            min-width: 215px;
+        }
+
+        .employee-main {
+            padding: 20px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .employee-dashboard {
+            display: block;
+        }
+
+        .employee-sidebar {
+            width: 100%;
+            min-width: 100%;
+            padding: 15px;
+        }
+
+        .employee-profile,
+        .sidebar-heading,
+        .sidebar-bottom {
+            display: none;
+        }
+
+        .employee-brand {
+            padding-bottom: 15px;
+        }
+
+        .employee-nav {
+            display: inline-flex;
+            margin: 3px;
+            padding: 9px;
+            font-size: 11px;
+        }
+
+        .employee-main {
+            padding: 18px 14px;
+        }
+
+        .employee-header h2 {
+            font-size: 20px;
+        }
+
+        .employee-welcome {
+            padding: 23px;
+        }
+
+            .employee-welcome h2 {
+                font-size: 21px;
+            }
+
+        .welcome-illustration {
+            font-size: 50px;
+            padding: 0;
+        }
+
+        .header-avatar {
+            display: none;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .employee-role {
+            display: none;
+        }
+
+        .welcome-illustration {
+            display: none;
+        }
+
+        .section-title {
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .verified-badge {
+            white-space: nowrap;
+        }
+
+        .leave-info-card {
+            flex-wrap: wrap;
+        }
+
+            .leave-info-card button {
+                width: 100%;
+            }
+    }
+
+</style>
 
 @code {
 
@@ -119,15 +785,15 @@
         Navigation.NavigateTo("/apply-leave");
     }
 
+    private void ViewMyLeaves()
+    {
+        Navigation.NavigateTo("/my-leaves");
+    }
+
     private void Logout()
     {
         UserSession.Logout();
 
         Navigation.NavigateTo("/login", forceLoad: true);
-    }
-
-    private void ViewMyLeaves()
-    {
-        Navigation.NavigateTo("/my-leaves");
     }
 }

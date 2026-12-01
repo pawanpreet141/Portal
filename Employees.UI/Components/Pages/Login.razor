@@ -2,78 +2,641 @@
 @page "/login"
 @layout Layout
 @rendermode InteractiveServer
+
 @using Employees.UI.Services
+
 @inject HttpClientWrapper Api
 @inject UserSession UserSession
 @inject CustomAuthStateProvider AuthProvider
 @inject NavigationManager Navigation
 
-<PageTitle>Login</PageTitle>
+<PageTitle>Employee Portal | Login</PageTitle>
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow">
-                <div class="card-header text-center">
-                    <h3>Employee Management Login</h3>
+<div class="login-wrapper">
+
+    <div class="login-container">
+
+        <!-- LEFT SIDE -->
+        <div class="login-left">
+
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <span>EMPLOYEE PORTAL</span>
+            </div>
+
+            <div class="left-content">
+
+                <span class="welcome-tag">
+                    WELCOME TO YOUR WORKSPACE
+                </span>
+
+                <h1>
+                    Manage Your
+                    <span>Workforce</span>
+                    Smarter.
+                </h1>
+
+                <p>
+                    A centralized employee management platform
+                    designed to simplify your workplace,
+                    connect your team and improve productivity.
+                </p>
+
+                <div class="feature-list">
+
+                    <div class="feature-item">
+                        <i class="bi bi-person-check-fill"></i>
+                        <span>Employee Management</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        <span>Leave Management</span>
+                    </div>
+
+                    <div class="feature-item">
+                        <i class="bi bi-graph-up-arrow"></i>
+                        <span>Performance Tracking</span>
+                        
+                    </div>
+
                 </div>
 
-                <div class="card-body">
-                    <div class="mb-3">
-                        <label>Email</label>
-                        <input class="form-control"
-                               type="email"
-                               @bind="Email" />
+            </div>
+
+            <div class="left-footer">
+                © 2026 Employee Management System
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT SIDE -->
+        <div class="login-right">
+
+            <div class="login-form-container">
+
+                <div class="mobile-brand">
+                    <i class="bi bi-people-fill"></i>
+                    EMPLOYEE PORTAL
+                </div>
+
+                <div class="login-heading">
+
+                    <div class="login-icon">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+
+                    <h2>Welcome Back!</h2>
+
+                    <p>
+                        Please enter your credentials to access your account.
+                    </p>
+
+                </div>
+
+
+                <div class="form-section">
+
+                    <!-- EMAIL -->
+                    <div class="form-group">
+
+                        <label>Email Address</label>
+
+                        <div class="input-wrapper">
+
+                            <i class="bi bi-envelope"></i>
+
+                            <input type="email"
+                                   class="login-input"
+                                   placeholder="Enter your email address"
+                                   @bind="Email"
+                                   @bind:event="oninput"
+                                   autocomplete="username" />
+
+                        </div>
+
                     </div>
 
 
-                    <div class="mb-3">
+                    <!-- PASSWORD -->
+                    <div class="form-group">
+
                         <label>Password</label>
 
-                        <div class="input-group">
-                            <input class="form-control"
-                                   type="@(ShowPassword ? "text" : "password")"
+                        <div class="input-wrapper">
+
+                            <i class="bi bi-lock"></i>
+
+                            <input type="@(ShowPassword ? "text" : "password")"
+                                   class="login-input"
+                                   placeholder="Enter your password"
                                    @bind="Password"
-                                   placeholder="Enter password" />
+                                   @bind:event="oninput"
+                                   autocomplete="current-password" />
 
-                            <button class="btn btn-outline-secondary"
-                                    type="button"
-                                    @onclick="TogglePassword">
+                            <button type="button"
+                                    class="password-toggle"
+                                    @onclick="TogglePassword"
+                                    aria-label="Show or hide password">
 
-                                @if (ShowPassword)
-                                {
-                                    <i class="bi bi-eye-slash"></i>
-                                }
-                                else
-                                {
-                                    <i class="bi bi-eye"></i>
-                                }
+                                <i class="bi @(ShowPassword ? "bi-eye-slash" : "bi-eye")"></i>
 
                             </button>
+
                         </div>
+
                     </div>
 
 
+                    <!-- FORGOT PASSWORD -->
+                    <div class="forgot-row">
+
+                        <a href="/forgot-password">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
+
+                    <!-- ERROR MESSAGE -->
                     @if (!string.IsNullOrWhiteSpace(ErrorMessage))
                     {
-                        <div class="alert alert-danger">
-                            @ErrorMessage
+                        <div class="login-error">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <span>@ErrorMessage</span>
                         </div>
                     }
 
-                    <button class="btn btn-primary w-100"
+
+                    <!-- LOGIN BUTTON -->
+                    <button class="login-button"
                             @onclick="LoginUser"
                             disabled="@IsBusy">
-                        @(IsBusy ? "Signing in..." : "Login")
+
+                        @if (IsBusy)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span>Signing In...</span>
+                        }
+                        else
+                        {
+                            <span>Sign In</span>
+                            <i class="bi bi-arrow-right"></i>
+                        }
+
                     </button>
 
-                    <div class="text-center mt-3">
-                        <a href="/forgot-password" class="text-primary">
-                            Forgot Password?
-                        </a>
+
+                    <div class="security-info">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Your account is protected and secure.</span>
                     </div>
+
                 </div>
+
             </div>
+
+            <div class="right-footer">
+                Employee Management System
+            </div>
+
         </div>
+
     </div>
+
 </div>
+
+
+<style>
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .login-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px;
+        background: linear-gradient(135deg, #eaf1ff, #f5f7fc);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .login-container {
+        width: 100%;
+        max-width: 1100px;
+        min-height: 650px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: white;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(24, 48, 90, 0.13);
+    }
+
+    /* LEFT PANEL */
+
+    .login-left {
+        position: relative;
+        padding: 45px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: white;
+        background: linear-gradient(145deg, #102c59, #1557a6, #287bd1);
+        overflow: hidden;
+    }
+
+    .login-left::before {
+        content: "";
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        border-radius: 50%;
+        border: 1px solid rgba(255,255,255,.13);
+        right: -150px;
+        top: 100px;
+    }
+
+    .login-left::after {
+        content: "";
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        background: rgba(255,255,255,.05);
+        right: -80px;
+        bottom: -100px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        background: rgba(255,255,255,.17);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .left-content {
+        position: relative;
+        z-index: 1;
+        margin-top: 30px;
+    }
+
+    .welcome-tag {
+        display: inline-block;
+        font-size: 11px;
+        letter-spacing: 2px;
+        font-weight: 700;
+        color: #b9d9ff;
+        margin-bottom: 20px;
+    }
+
+    .left-content h1 {
+        font-size: clamp(32px, 4vw, 43px);
+        font-weight: 750;
+        line-height: 1.25;
+        margin-bottom: 20px;
+    }
+
+    .left-content h1 span {
+        color: #80c3ff;
+        display: block;
+    }
+
+    .left-content p {
+        font-size: 14px;
+        line-height: 1.9;
+        color: #d6e5f7;
+        max-width: 400px;
+        margin-bottom: 35px;
+    }
+
+    .feature-list {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        font-size: 14px;
+        color: white;
+    }
+
+    .feature-item i {
+        width: 35px;
+        height: 35px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,.15);
+        color: #a9d5ff;
+        font-size: 17px;
+    }
+
+    .left-footer {
+        position: relative;
+        z-index: 1;
+        color: #b8d2ef;
+        font-size: 12px;
+    }
+
+
+    /* RIGHT PANEL */
+
+    .login-right {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 55px 65px 25px;
+        position: relative;
+    }
+
+    .login-form-container {
+        width: 100%;
+        max-width: 390px;
+        margin: auto;
+    }
+
+    .mobile-brand {
+        display: none;
+    }
+
+    .login-heading {
+        text-align: center;
+        margin-bottom: 38px;
+    }
+
+    .login-icon {
+        width: 65px;
+        height: 65px;
+        background: #edf4ff;
+        color: #1764bb;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin: 0 auto 20px;
+    }
+
+    .login-heading h2 {
+        font-size: 28px;
+        font-weight: 750;
+        color: #17345e;
+        margin-bottom: 10px;
+    }
+
+    .login-heading p {
+        font-size: 13px;
+        color: #8793a5;
+        line-height: 1.7;
+    }
+
+
+    /* INPUT FIELDS */
+
+    .form-group {
+        margin-bottom: 24px;
+    }
+
+    .form-group label {
+        display: block;
+        color: #263b5a;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 10px;
+    }
+
+    .input-wrapper {
+        height: 53px;
+        display: flex;
+        align-items: center;
+        border: 1px solid #dce4ef;
+        border-radius: 10px;
+        padding: 0 15px;
+        background: #fbfcfe;
+        transition: .25s;
+    }
+
+    .input-wrapper:focus-within {
+        border-color: #2678d4;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(38,120,212,.09);
+    }
+
+    .input-wrapper > i {
+        font-size: 17px;
+        color: #8293aa;
+        margin-right: 12px;
+    }
+
+    .login-input {
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 13px;
+        color: #253c5d;
+        min-width: 0;
+    }
+
+    .login-input::placeholder {
+        color: #a6b0bf;
+    }
+
+    .password-toggle {
+        border: none;
+        background: transparent;
+        color: #8293aa;
+        cursor: pointer;
+        font-size: 17px;
+        padding: 5px;
+    }
+
+    .password-toggle:hover {
+        color: #1764bb;
+    }
+
+
+    /* FORGOT PASSWORD */
+
+    .forgot-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: -10px;
+        margin-bottom: 25px;
+    }
+
+    .forgot-row a {
+        text-decoration: none;
+        color: #176bc5;
+        font-size: 12px;
+        font-weight: 650;
+    }
+
+    .forgot-row a:hover {
+        text-decoration: underline;
+    }
+
+
+    /* ERROR */
+
+    .login-error {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px;
+        background: #fff0f0;
+        border: 1px solid #ffd5d5;
+        border-radius: 9px;
+        color: #c62828;
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+
+    /* LOGIN BUTTON */
+
+    .login-button {
+        width: 100%;
+        height: 53px;
+        border: none;
+        border-radius: 10px;
+        background: linear-gradient(100deg, #1764bb, #3189e6);
+        color: white;
+        font-size: 15px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        cursor: pointer;
+        transition: .25s;
+        box-shadow: 0 7px 18px rgba(36,112,194,.2);
+    }
+
+    .login-button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 23px rgba(36,112,194,.3);
+    }
+
+    .login-button:disabled {
+        opacity: .65;
+        cursor: not-allowed;
+    }
+
+
+    /* SECURITY */
+
+    .security-info {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 25px;
+        font-size: 11px;
+        color: #8b98a9;
+    }
+
+    .security-info i {
+        color: #21966a;
+        font-size: 14px;
+    }
+
+    .right-footer {
+        text-align: center;
+        color: #a0aabb;
+        font-size: 11px;
+        padding-top: 20px;
+    }
+
+
+    /* RESPONSIVE */
+
+   @@media (max-width: 850px) {
+
+        .login-wrapper {
+            padding: 20px;
+        }
+
+        .login-container {
+            max-width: 520px;
+            grid-template-columns: 1fr;
+        }
+
+        .login-left {
+            display: none;
+        }
+
+        .login-right {
+            padding: 45px 35px 25px;
+        }
+
+        .mobile-brand {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: #1764bb;
+            font-weight: 750;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 35px;
+        }
+
+        .mobile-brand i {
+            font-size: 25px;
+        }
+
+    }
+
+    @@media (max-width: 480px) {
+
+        .login-wrapper {
+            padding: 12px;
+        }
+
+        .login-container {
+            border-radius: 15px;
+            min-height: 0;
+        }
+
+        .login-right {
+            padding: 35px 22px 20px;
+        }
+
+        .login-heading h2 {
+            font-size: 24px;
+        }
+
+        .login-heading {
+            margin-bottom: 28px;
+        }
+
+    }
+
+</style>
