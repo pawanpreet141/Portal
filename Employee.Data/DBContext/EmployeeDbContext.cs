@@ -62,6 +62,18 @@ namespace Employee.Data.Data
                 .HasIndex(x => x.Email)
                 .IsUnique();
 
+            //1/12
+            modelBuilder.Entity<User>()
+    .Property(x => x.TotalLeaves)
+    .HasDefaultValue(12);
+
+            modelBuilder.Entity<User>()
+                .Property(x => x.LeaveYear)
+                .HasDefaultValue(DateTime.Now.Year);
+            //1/12
+
+
+
             // EMPLOYEE TABLE
             modelBuilder.Entity<Employee1>().ToTable("Employees");
 
@@ -160,6 +172,24 @@ namespace Employee.Data.Data
 
             modelBuilder.Entity<LeaveRequest>()
                 .HasKey(x => x.Id);
+
+
+            modelBuilder.Entity<LeaveRequest>()
+    .Property(x => x.LeaveDays)
+    .IsRequired();
+
+            modelBuilder.Entity<LeaveRequest>()
+                .Property(x => x.BeforeLeave)
+                .IsRequired();
+
+            modelBuilder.Entity<LeaveRequest>()
+                .Property(x => x.AfterLeave)
+                .IsRequired();
+
+            modelBuilder.Entity<LeaveRequest>()
+                .Property(x => x.LeaveYear)
+                .IsRequired();
+
 
             // Employee relationship
             modelBuilder.Entity<LeaveRequest>()

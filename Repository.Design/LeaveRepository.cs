@@ -90,5 +90,14 @@ namespace Employee.BusinessLogic
                 .OrderByDescending(x => x.AppliedDate)
                 .ToListAsync();
         }
+
+
+        // UPDATE USER LEAVE BALANCE
+        public async Task UpdateUserAsync(User user)
+        {
+            _context.Users.Update(user);
+
+            await _context.SaveChangesAsync();
+        }
     }
 }

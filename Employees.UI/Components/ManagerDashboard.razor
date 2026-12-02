@@ -29,7 +29,7 @@
             <div class="profile-avatar">
                 @((Session.Name?.Length > 0) ? Session.Name.Substring(0, 1).ToUpper() : "M")
             </div>
-            <div>
+            <div> 
                 <strong>@Session.Name</strong>
                 <small>Manager</small>
             </div>
@@ -115,71 +115,6 @@
             </div>
         </section>
 
-        @* <!-- QUICK ACTIONS -->
-        <section class="dashboard-section">
-            <div class="section-heading">
-                <div>
-                    <h4>Quick Actions</h4>
-                    <p>Access your frequently used features.</p>
-                </div>
-            </div>
-
-            <div class="row g-3">
-
-                <div class="col-md-6 col-xl-3">
-                    <div class="action-card action-blue">
-                        <div class="action-icon">
-                            <i class="bi bi-calendar-plus"></i>
-                        </div>
-                        <h5>Apply Leave</h5>
-                        <p>Submit your leave application for approval.</p>
-                        <button @onclick="ApplyLeave">
-                            Apply Now <i class="bi bi-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-xl-3">
-                    <div class="action-card action-green">
-                        <div class="action-icon">
-                            <i class="bi bi-calendar-check"></i>
-                        </div>
-                        <h5>My Leaves</h5>
-                        <p>Check your leave history and application status.</p>
-                        <button @onclick="ViewMyLeaves">
-                            View Leaves <i class="bi bi-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-xl-3">
-                    <div class="action-card action-orange">
-                        <div class="action-icon">
-                            <i class="bi bi-calendar-event"></i>
-                        </div>
-                        <h5>Pending Leaves</h5>
-                        <p>Review HR and Technical leave requests.</p>
-                        <button @onclick="OpenPendingLeaves">
-                            Manage Leaves <i class="bi bi-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-xl-3">
-                    <div class="action-card action-purple">
-                        <div class="action-icon">
-                            <i class="bi bi-person-plus"></i>
-                        </div>
-                        <h5>Create Accounts</h5>
-                        <p>Create HR and Technical employee accounts.</p>
-                        <button @onclick="CreateHR">
-                            Create Account <i class="bi bi-arrow-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-        </section> *@
 
         <!-- ACCOUNT STATISTICS -->
         <section class="dashboard-section">

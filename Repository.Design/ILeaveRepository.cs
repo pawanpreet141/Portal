@@ -32,8 +32,6 @@ namespace Employee.BusinessLogic
     int userId);
 
 
+        Task UpdateUserAsync(User user);
     }
 }
-
-
-

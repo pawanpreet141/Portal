@@ -32,14 +32,20 @@ namespace Employee.Data.Models
 
         public string? ReviewedRole { get; set; }
 
+
         // Employee details
+        [ForeignKey(nameof(EmployeeId))]
         public Employee1? Employee { get; set; }
 
-        // Applicant details (HR, Manager, Technical)
+        // Applicant details
+        [ForeignKey(nameof(ApplicantUserId))]
         public User? ApplicantUser { get; set; }
 
         // Reviewer details
+        [ForeignKey(nameof(ReviewedBy))]
         public User? ReviewerUser { get; set; }
+
+
 
 
         // ANNUAL LEAVE BALANCE DETAILS
