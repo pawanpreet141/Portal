@@ -216,7 +216,7 @@
         box-sizing: border-box;
     }
 
-    .login-wrapper {
+/*     .login-wrapper {
         min-height: 100vh;
         display: flex;
         align-items: center;
@@ -224,9 +224,22 @@
         padding: 35px;
         background: linear-gradient(135deg, #eaf1ff, #f5f7fc);
         font-family: 'Segoe UI', sans-serif;
+    } */
+
+    .login-wrapper {
+        width: 100%;
+        min-height: 100vh;
+        height: 100vh;
+        display: flex;
+        align-items: stretch;
+        justify-content: stretch;
+        padding: 0;
+        margin: 0;
+        background: linear-gradient(135deg, #eaf1ff, #f5f7fc);
+        font-family: 'Segoe UI', sans-serif;
     }
 
-    .login-container {
+/*     .login-container {
         width: 100%;
         max-width: 1100px;
         min-height: 650px;
@@ -236,11 +249,26 @@
         border-radius: 22px;
         overflow: hidden;
         box-shadow: 0 20px 60px rgba(24, 48, 90, 0.13);
+    } */
+    .login-container {
+        width: 100%;
+        max-width: none;
+        min-height: 100vh;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: white;
+        border-radius: 0;
+        overflow: hidden;
+        box-shadow: none;
     }
+
+
+
 
     /* LEFT PANEL */
 
-    .login-left {
+/*     .login-left {
         position: relative;
         padding: 45px;
         display: flex;
@@ -249,7 +277,18 @@
         color: white;
         background: linear-gradient(145deg, #102c59, #1557a6, #287bd1);
         overflow: hidden;
+    } */
+    .login-left {
+        position: relative;
+        padding: 55px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: white;
+        background: linear-gradient(145deg, #102c59, #1557a6, #287bd1);
+        overflow: hidden;
     }
+
 
     .login-left::before {
         content: "";
@@ -366,12 +405,20 @@
 
     /* RIGHT PANEL */
 
-    .login-right {
+/*     .login-right {
         display: flex;
         flex-direction: column;
         justify-content: center;
         padding: 55px 65px 25px;
         position: relative;
+    } */
+    .login-right {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 40px 65px 25px;
+        position: relative;
+        min-width: 0;
     }
 
     .login-form-container {
@@ -576,7 +623,7 @@
 
 
     /* RESPONSIVE */
-
+/* 
    @@media (max-width: 850px) {
 
         .login-wrapper {
@@ -637,6 +684,83 @@
             margin-bottom: 28px;
         }
 
+    } */
+
+
+    @@media (max-width: 850px) {
+
+        .login-wrapper {
+            padding: 0;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: none;
+            min-height: 100vh;
+            height: 100vh;
+            grid-template-columns: 1fr;
+        }
+
+        .login-left {
+            display: none;
+        }
+
+        .login-right {
+            width: 100%;
+            padding: 35px;
+        }
+
+        .mobile-brand {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: #1764bb;
+            font-weight: 750;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 35px;
+        }
+
+            .mobile-brand i {
+                font-size: 25px;
+            }
+    }
+
+    @@media (max-width: 480px) {
+
+        .login-wrapper {
+            padding: 0;
+        }
+
+        .login-container {
+            border-radius: 0;
+            min-height: 100vh;
+            height: 100vh;
+        }
+
+        .login-right {
+            padding: 25px 22px;
+        }
+
+        .login-heading h2 {
+            font-size: 24px;
+        }
+
+        .login-heading {
+            margin-bottom: 28px;
+        }
+    }
+
+    html, body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        overflow-x: hidden;
     }
 
 </style>
