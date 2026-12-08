@@ -6,6 +6,7 @@ using Employee.Data.Data;
 using Employee.Data.Models;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -14,6 +15,7 @@ using Microsoft.OpenApi;
 using Serilog;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -206,22 +208,94 @@ builder.Services.AddScoped<ILeaveService, LeaveService>();
 var app = builder.Build();
 
 
+
+static async Task WriteHealthResponse(
+    HttpContext context,
+    HealthReport report)
+{
+    context.Response.ContentType = "application/json";
+
+    var response = new
+    {
+        status = report.Status.ToString(),
+
+        checks = report.Entries.Select(entry => new
+        {
+            name = entry.Key,
+            status = entry.Value.Status.ToString(),
+            description = entry.Value.Description
+        })
+    };
+
+    await context.Response.WriteAsync(
+        JsonSerializer.Serialize(response));
+}
+
+
 app.UseSerilogRequestLogging();
 
-//app.MapHealthChecks("/health");
 
-// Check whether API is running
-app.MapHealthChecks("/health/live", new()
+//8/12
+// API Liveness Check
+app.MapGet("/health/live", async (
+    HealthCheckService healthService) =>
 {
-    Predicate = _ => false
-});
+    var report = await healthService.CheckHealthAsync(
+        _ => false);
 
-// Check whether MySQL is working
-app.MapHealthChecks("/health/ready", new()
+    var response = new
+    {
+        status = report.Status.ToString(),
+        checks = report.Entries.Select(entry => new
+        {
+            name = entry.Key,
+            status = entry.Value.Status.ToString(),
+            description = entry.Value.Description
+        })
+    };
+
+    return Results.Json(
+        response,
+        statusCode: report.Status == HealthStatus.Unhealthy
+            ? 503 : 200);
+})
+.WithTags("Health Checks")
+.WithName("ApiLiveness")
+.WithSummary("Check whether the API is running")
+.Produces(200)
+.Produces(503);
+
+
+// MySQL Readiness Check
+app.MapGet("/health/ready", async (
+    HealthCheckService healthService) =>
 {
-    Predicate = check =>
-        check.Tags.Contains("ready")
-});
+    var report = await healthService.CheckHealthAsync(
+        check => check.Tags.Contains("ready"));
+
+    var response = new
+    {
+        status = report.Status.ToString(),
+        checks = report.Entries.Select(entry => new
+        {
+            name = entry.Key,
+            status = entry.Value.Status.ToString(),
+            description = entry.Value.Description
+        })
+    };
+
+    return Results.Json(
+        response,
+        statusCode: report.Status == HealthStatus.Unhealthy
+            ? 503 : 200);
+})
+.WithTags("Health Checks")
+.WithName("DatabaseReadiness")
+.WithSummary("Check whether the API and MySQL database are ready")
+.Produces(200)
+.Produces(503);
+//8/12
+
 
 ////sqlite
 

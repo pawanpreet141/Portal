@@ -101,15 +101,36 @@ namespace Employee.BusinessLogic
                 "This OTP expires in 5 minutes.\n\n" +
                 "If you did not request this, please ignore this email.";
 
-            await _emailService.SendEmailAsync(
-                user.Email,
-                "Employee Management - Password Reset OTP",
-                body);
+            //await _emailService.SendEmailAsync(
+            //    user.Email,
+            //    "Employee Management - Password Reset OTP",
+            //    body);
 
-            return new PasswordOtpResult
+            //return new PasswordOtpResult
+            //{
+            //    Success = true
+            //};
+            try
             {
-                Success = true
-            };
+                await _emailService.SendEmailAsync(
+                    user.Email,
+                    "Employee Management - Password Reset OTP",
+                    body);
+
+                return new PasswordOtpResult
+                {
+                    Success = true
+                };
+            }
+            catch
+            {
+                // Invalidate OTP if email sending fails.
+                resetOtp.IsUsed = true;
+
+                await _context.SaveChangesAsync();
+
+                throw;
+            }
         }
 
 
