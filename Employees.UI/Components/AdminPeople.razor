@@ -1,0 +1,143 @@
+﻿@page "/admin-people/{Role}"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models
+@using Employees.UI.Services
+
+@inject HttpClientWrapper Http
+@inject NavigationManager Navigation
+
+<PageTitle>@Role Details | Employee Portal</PageTitle>
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3>@Role Details</h3>
+            <p class="text-muted">
+                View @Role names, emails and roles.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="GoBack">
+            Back to Dashboard
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <p>Loading records...</p>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else if (people.Count == 0)
+    {
+        <div class="alert alert-info">
+            No records found.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var person in people)
+                            {
+                                <tr>
+                                    <td>@person.Name</td>
+                                    <td>@person.Email</td>
+                                    <td>@person.Role</td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    [Parameter]
+    public string Role { get; set; } = string.Empty;
+
+    private List<AdminDashboardPerson> people = new();
+
+    private bool isLoading = true;
+
+    private string errorMessage = "";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        string[] allowedRoles =
+        {
+            "Employee",
+            "HR",
+            "Technical",
+            "Manager"
+        };
+
+        if (!allowedRoles.Contains(
+            Role, StringComparer.OrdinalIgnoreCase))
+        {
+            errorMessage = "Invalid role.";
+            isLoading = false;
+            return;
+        }
+
+        isLoading = true;
+        errorMessage = "";
+
+        try
+        {
+            var result = await Http.GetAdminDashboardPeople(Role);
+
+            if (result == null)
+            {
+                errorMessage = "Unable to load records.";
+            }
+            else
+            {
+                people = result;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/admin-dashboard");
+    }
+}
+

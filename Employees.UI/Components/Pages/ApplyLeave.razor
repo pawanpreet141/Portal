@@ -11,249 +11,463 @@
 
 <PageTitle>Apply Leave</PageTitle>
 
-<div class="apply-page">
+<div class="apply-dashboard">
 
-    <!-- PAGE HEADER -->
+    <!-- SIDEBAR -->
+    <aside class="apply-sidebar">
 
-    <div class="apply-header">
-
-        <div>
-            <span class="header-label">EMPLOYEE MANAGEMENT</span>
-
-            <h2>Apply For Leave</h2>
-
-            <p>Submit your leave application for approval.</p>
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </div>
+            <div>
+                <h4>EMS Portal</h4>
+                <small>Employee Management</small>
+            </div>
         </div>
 
-        <button class="back-btn"
-                @onclick="GoBack">
-            ← Back to Dashboard
-        </button>
-
-    </div>
-
-    @if (UserSession.IsLoggedIn)
-    {
-        <!-- USER INFORMATION -->
-
-        <div class="user-info-grid">
-
-            <div class="info-card">
-                <div class="info-icon user-icon">♙</div>
-                <div>
-                    <span>User ID</span>
-                    <h4>@UserSession.UserId</h4>
-                </div>
+        <!-- USER PROFILE -->
+        <div class="sidebar-profile">
+            <div class="profile-avatar">
+                @((UserSession.Name?.Length > 0)
+                    ? UserSession.Name.Substring(0, 1).ToUpper()
+                    : "U")
             </div>
-
-            <div class="info-card">
-                <div class="info-icon role-icon">▣</div>
-                <div>
-                    <span>Your Role</span>
-                    <h4>@UserSession.Role</h4>
-                </div>
-            </div>
-
-            <div class="info-card">
-                <div class="info-icon approver-icon">✓</div>
-                <div>
-                    <span>Leave Approver</span>
-                    <h4>@ApproverRole</h4>
-                </div>
-            </div>
-
-        </div>
-    }
-
-    <!-- APPLICATION FORM -->
-
-    <div class="apply-card">
-
-        <div class="form-header">
 
             <div>
-                <h4>Leave Application Form</h4>
-                <p>Fill in the details below to apply for leave.</p>
+                <strong>@UserSession.Name</strong>
+                <small>@UserSession.Role</small>
             </div>
+        </div>
 
-            <div class="form-icon">📅</div>
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a href="@DashboardUrl" class="sidebar-link">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        <a href="/apply-leave" class="sidebar-link active">
+            <i class="bi bi-calendar-plus"></i>
+            Apply Leave
+        </a>
+
+        <a href="/my-leaves" class="sidebar-link">
+            <i class="bi bi-calendar-check"></i>
+            My Leave Requests
+        </a>
+
+        @if (IsLeaveApprover)
+        {
+            <a href="/manage-leaves" class="sidebar-link">
+                <i class="bi bi-calendar-event"></i>
+                Pending Leaves
+            </a>
+        }
+
+        <div class="sidebar-bottom">
+
+            <button class="logout-button" @onclick="Logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
 
         </div>
 
-        @if (!string.IsNullOrEmpty(message))
-        {
-            <div class="alert @(success
-                 ? "alert-success"
-                 : "alert-danger")">
-                @message
-            </div>
-        }
-
-        <EditForm Model="@request"
-                  OnValidSubmit="SubmitLeave">
-
-            <DataAnnotationsValidator />
-
-            <ValidationSummary />
-
-            <div class="form-section">
-
-                <h5>Leave Details</h5>
-
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Leave Type <span class="required">*</span>
-                    </label>
-
-                    <InputSelect class="form-select"
-                                 @bind-Value="request.LeaveType">
-
-                        <option value="">Select Leave Type</option>
-                        <option value="Casual">Casual Leave</option>
-                        <option value="Sick">Sick Leave</option>
-                        <option value="Maternity">Maternity Leave</option>
-                        <option value="Paternity">Paternity Leave</option>
-                        <option value="Emergency">Emergency Leave</option>
-
-                    </InputSelect>
-
-                    <ValidationMessage For="@(() => request.LeaveType)" />
-
-                </div>
-
-  @*               <div class="date-grid">
-
-                    <div class="form-group">
-
-                        <label class="form-label">
-                            From Date <span class="required">*</span>
-                        </label>
-
-                        <InputDate class="form-control"
-                                   @bind-Value="request.FromDate" />
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label class="form-label">
-                            To Date <span class="required">*</span>
-                        </label>
-
-                        <InputDate class="form-control"
-                                   @bind-Value="request.ToDate" />
-
-                    </div>
-
-                </div> *@
-
-                
-                <div class="date-grid">
-
-                    <div class="form-group">
-
-                        <label class="form-label">
-                            From Date <span class="required">*</span>
-                        </label>
-
-                        <InputDate class="form-control"
-                                   @bind-Value="request.FromDate"
-                                   min="@TodayString" />
-
-                        <ValidationMessage For="@(() => request.FromDate)" />
-
-                    </div>
-
-                    <div class="form-group">
-
-                        <label class="form-label">
-                            To Date <span class="required">*</span>
-                        </label>
-
-                        <InputDate class="form-control"
-                                   @bind-Value="request.ToDate"
-                                   min="@ToDateMinimum" />
-
-                        <ValidationMessage For="@(() => request.ToDate)" />
-
-                    </div>
-
-                </div>
+    </aside>
 
 
-                <div class="form-group">
+    <!-- MAIN CONTENT -->
+    <main class="apply-main">
 
-                    <label class="form-label">
-                        Reason For Leave <span class="required">*</span>
-                    </label>
+        <div class="apply-page">
 
-                    <InputTextArea class="form-control reason-input"
-                                   rows="5"
-                                   @bind-Value="request.Reason"
-                                   placeholder="Please explain why you need leave..." />
+            <!-- PAGE HEADER -->
 
-                    <ValidationMessage For="@(() => request.Reason)" />
-
-                </div>
-
-            </div>
-
-            <!-- APPROVAL INFORMATION -->
-
-            <div class="approval-info">
-
-                <div class="approval-icon">ℹ</div>
+            <div class="apply-header">
 
                 <div>
-                    <strong>Approval Information</strong>
+                    <span class="header-label">
+                        EMPLOYEE MANAGEMENT
+                    </span>
 
-                    <p>
-                        Your leave request will be forwarded to
-                        <strong>@ApproverRole</strong>
-                        for review and approval.
-                    </p>
+                    <h2>Apply For Leave</h2>
+
+                    <p>Submit your leave application for approval.</p>
                 </div>
 
-            </div>
-
-            <!-- SUBMIT BUTTON -->
-
-            <div class="form-actions">
-
-                <button type="button"
-                        class="reset-btn"
-                        disabled="@isSubmitting"
-                        @onclick="ResetForm">
-                    Reset Form
-                </button>
-
-                <button type="submit"
-                        class="submit-btn"
-                        disabled="@isSubmitting">
-
-                    @(isSubmitting
-                        ? "Submitting..."
-                        : "✓ Submit Leave Application")
-
+                <button class="back-btn"
+                        @onclick="GoBack">
+                    ← Back
                 </button>
 
             </div>
 
-        </EditForm>
+            @if (UserSession.IsLoggedIn)
+            {
+                <!-- USER INFORMATION -->
 
-    </div>
+                <div class="user-info-grid">
+
+                    <div class="info-card">
+                        <div class="info-icon user-icon">♙</div>
+
+                        <div>
+                            <span>User ID</span>
+                            <h4>@UserSession.UserId</h4>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon role-icon">▣</div>
+
+                        <div>
+                            <span>Your Role</span>
+                            <h4>@UserSession.Role</h4>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-icon approver-icon">✓</div>
+
+                        <div>
+                            <span>Leave Approver</span>
+                            <h4>@ApproverRole</h4>
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+            <!-- APPLICATION FORM -->
+
+            <div class="apply-card">
+
+                <div class="form-header">
+
+                    <div>
+                        <h4>Leave Application Form</h4>
+                        <p>Fill in the details below to apply for leave.</p>
+                    </div>
+
+                    <div class="form-icon">📅</div>
+
+                </div>
+
+                @if (!string.IsNullOrEmpty(message))
+                {
+                    <div class="alert @(success
+                         ? "alert-success"
+                         : "alert-danger")">
+                        @message
+                    </div>
+                }
+
+                <EditForm Model="@request"
+                          OnValidSubmit="SubmitLeave">
+
+                    <DataAnnotationsValidator />
+
+                    <ValidationSummary />
+
+                    <div class="form-section">
+
+                        <h5>Leave Details</h5>
+
+                        <!-- LEAVE TYPE -->
+
+                        <div class="form-group">
+
+                            <label class="form-label">
+                                Leave Type
+                                <span class="required">*</span>
+                            </label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="request.LeaveType">
+
+                                <option value="">Select Leave Type</option>
+                                <option value="Casual">Casual Leave</option>
+                                <option value="Sick">Sick Leave</option>
+                                <option value="Maternity">Maternity Leave</option>
+                                <option value="Paternity">Paternity Leave</option>
+                                <option value="Emergency">Emergency Leave</option>
+
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => request.LeaveType)" />
+
+                        </div>
+
+                        <!-- DATE SECTION -->
+
+                        <div class="date-grid">
+
+                            <div class="form-group">
+
+                                <label class="form-label">
+                                    From Date
+                                    <span class="required">*</span>
+                                </label>
+
+                                <InputDate class="form-control"
+                                           @bind-Value="request.FromDate"
+                                           min="@TodayString" />
+
+                                <ValidationMessage For="@(() => request.FromDate)" />
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label class="form-label">
+                                    To Date
+                                    <span class="required">*</span>
+                                </label>
+
+                                <InputDate class="form-control"
+                                           @bind-Value="request.ToDate"
+                                           min="@ToDateMinimum" />
+
+                                <ValidationMessage For="@(() => request.ToDate)" />
+
+                            </div>
+
+                        </div>
+
+                        <!-- REASON -->
+
+                        <div class="form-group">
+
+                            <label class="form-label">
+                                Reason For Leave
+                                <span class="required">*</span>
+                            </label>
+
+                            <InputTextArea class="form-control reason-input"
+                                           rows="5"
+                                           @bind-Value="request.Reason"
+                                           placeholder="Please explain why you need leave..." />
+
+                            <ValidationMessage For="@(() => request.Reason)" />
+
+                        </div>
+
+                    </div>
+
+                    <!-- APPROVAL INFORMATION -->
+
+                    <div class="approval-info">
+
+                        <div class="approval-icon">ℹ</div>
+
+                        <div>
+                            <strong>Approval Information</strong>
+
+                            <p>
+                                Your leave request will be forwarded to
+                                <strong>@ApproverRole</strong>
+                                for review and approval.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- BUTTONS -->
+
+                    <div class="form-actions">
+
+                        <button type="button"
+                                class="reset-btn"
+                                disabled="@isSubmitting"
+                                @onclick="ResetForm">
+                            Reset Form
+                        </button>
+
+                        <button type="submit"
+                                class="submit-btn"
+                                disabled="@isSubmitting">
+
+                            @(isSubmitting
+                                ? "Submitting..."
+                                : "✓ Submit Leave Application")
+
+                        </button>
+
+                    </div>
+
+                </EditForm>
+
+            </div>
+
+        </div>
+
+    </main>
 
 </div>
 
+<footer class="dashboard-footer">
+    © 2026 EmployeeHub. All rights reserved.
+</footer>
+
 <style>
+
+    /* =====================================
+       MAIN LAYOUT
+    ===================================== */
+
+    .apply-dashboard {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f6fb;
+        color: #263247;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* =====================================
+       SIDEBAR
+    ===================================== */
+
+    .apply-sidebar {
+        width: 255px;
+        min-width: 255px;
+        background: #17243b;
+        color: white;
+        padding: 25px 16px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 8px 30px;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        background: #4776e6;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+    }
+
+    .sidebar-brand h4 {
+        font-size: 19px;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .sidebar-brand small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 10px;
+        background: #23334e;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .profile-avatar {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 50%;
+        background: #4776e6;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .sidebar-profile strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .sidebar-profile small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-heading {
+        font-size: 10px;
+        font-weight: 700;
+        color: #8292aa;
+        letter-spacing: 1px;
+        padding: 12px 10px;
+    }
+
+    .sidebar-link {
+        color: #c4cede;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        margin-bottom: 5px;
+        transition: .2s;
+    }
+
+        .sidebar-link i {
+            font-size: 17px;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: #344b70;
+            color: white;
+        }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 30px;
+    }
+
+    .logout-button {
+        width: 100%;
+        padding: 12px;
+        background: #3a2935;
+        color: #ffb8bd;
+        border: none;
+        border-radius: 9px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .logout-button:hover {
+            background: #653442;
+        }
+
+    /* =====================================
+       MAIN CONTENT
+    ===================================== */
+
+    .apply-main {
+        flex: 1;
+        min-width: 0;
+    }
 
     .apply-page {
         padding: 30px;
-        background: #f4f7fc;
+        background: #f4f6fb;
         min-height: 100vh;
-        font-family: 'Segoe UI', sans-serif;
     }
+
+    /* =====================================
+       PAGE HEADER
+    ===================================== */
 
     .apply-header {
         display: flex;
@@ -297,6 +511,10 @@
             background: #eff6ff;
             color: #2563eb;
         }
+
+    /* =====================================
+       USER INFORMATION
+    ===================================== */
 
     .user-info-grid {
         display: grid;
@@ -351,6 +569,10 @@
         background: #e6f8f0;
         color: #159765;
     }
+
+    /* =====================================
+       APPLICATION CARD
+    ===================================== */
 
     .apply-card {
         background: white;
@@ -444,6 +666,15 @@
         gap: 20px;
     }
 
+</style>
+
+        
+<style>
+
+    /* =====================================
+       APPROVAL INFORMATION
+    ===================================== */
+
     .approval-info {
         display: flex;
         align-items: flex-start;
@@ -470,6 +701,10 @@
         font-size: 13px;
         margin: 5px 0 0;
     }
+
+    /* =====================================
+       FORM BUTTONS
+    ===================================== */
 
     .form-actions {
         display: flex;
@@ -511,13 +746,62 @@
         cursor: not-allowed;
     }
 
-</style>
+    /* =====================================
+       FOOTER
+    ===================================== */
 
+    .dashboard-footer {
+        text-align: center;
+        color: #9aa3b2;
+        font-size: 12px;
+        padding: 15px;
+        background: #f5f7fb;
+    }
 
-        
-<style>
+    /* =====================================
+       RESPONSIVE DESIGN
+    ===================================== */
 
-    @@media(max-width: 768px) {
+    @@media (max-width: 992px) {
+
+        .apply-sidebar {
+            width: 215px;
+            min-width: 215px;
+        }
+
+        .apply-page {
+            padding: 20px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+
+        .apply-dashboard {
+            display: block;
+        }
+
+        .apply-sidebar {
+            width: 100%;
+            min-width: 100%;
+            padding: 15px;
+        }
+
+            .sidebar-profile,
+            .apply-sidebar .sidebar-heading,
+            .sidebar-bottom {
+                display: none;
+            }
+
+        .sidebar-brand {
+            padding-bottom: 15px;
+        }
+
+        .sidebar-link {
+            display: inline-flex;
+            margin: 3px;
+            padding: 9px;
+            font-size: 11px;
+        }
 
         .apply-page {
             padding: 15px;
@@ -567,6 +851,24 @@
     private bool success;
     private bool isSubmitting;
 
+    // ROLE BASED DASHBOARD URL
+
+    private string DashboardUrl =>
+        UserSession.Role?.Trim().ToLowerInvariant() switch
+        {
+            "employee" => "/employee-dashboard",
+            "manager" => "/manager-dashboard",
+            "hr" => "/employees",
+            "technical" => "/employees",
+            _ => "/login"
+        };
+
+    // LEAVE APPROVER ACCESS
+
+    private bool IsLeaveApprover =>
+        UserSession.Role?.Trim().ToLowerInvariant() is
+            "hr" or "technical" or "manager";
+
     // DETERMINE LEAVE APPROVER
 
     private string ApproverRole =>
@@ -601,6 +903,15 @@
         }
 
         Navigation.NavigateTo("/login");
+    }
+
+    // LOGOUT
+
+    private void Logout()
+    {
+        UserSession.Logout();
+
+        Navigation.NavigateTo("/login", forceLoad: true);
     }
 
     // RESET FORM
@@ -761,11 +1072,11 @@
         {
             isSubmitting = false;
         }
-
     }
 
+    // DATE VALIDATION
 
-        private string TodayString =>
+    private string TodayString =>
         DateTime.Today.ToString("yyyy-MM-dd");
 
     private string ToDateMinimum =>

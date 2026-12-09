@@ -149,12 +149,6 @@ public class EmployeeService : IEmployeeService
     }
 
 
-
-
-
-
-
-
     // Update only employees created by logged-in user
     public async Task<Employee1?> UpdateAsync(
         Employee1 employee,
@@ -251,4 +245,36 @@ public class EmployeeService : IEmployeeService
 
         return "Invalid user role.";
     }
+
+
+
+    public async Task<AdminDashboardStats> GetAdminDashboardStatsAsync()
+    {
+        return await _employeeRepository.GetAdminDashboardStatsAsync();
+    }
+
+
+
+
+    public async Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(
+        string role)
+    {
+        string[] allowedRoles =
+        {
+        "Employee",
+        "HR",
+        "Technical",
+        "Manager"
+    };
+
+        if (!allowedRoles.Contains(
+            role, StringComparer.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Invalid role.");
+        }
+
+        return await _employeeRepository.GetDashboardPeopleAsync(role);
+    }
+
+
 }

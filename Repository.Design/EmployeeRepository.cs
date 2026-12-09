@@ -117,6 +117,64 @@ namespace Employee.BusinessLogic
 
             return true;
         }
+
+        //9/12
+        public async Task<AdminDashboardStats> GetAdminDashboardStatsAsync()
+        {
+            var totalEmployees =
+                await _context.Employees.CountAsync();
+
+            var totalHR =
+                await _context.Users.CountAsync(
+                    u => u.Role.ToLower() == "hr");
+
+            var totalTechnical =
+                await _context.Users.CountAsync(
+                    u => u.Role.ToLower() == "technical");
+
+            var totalManagers =
+                await _context.Users.CountAsync(
+                    u => u.Role.ToLower() == "manager");
+
+            return new AdminDashboardStats
+            {
+                TotalEmployees = totalEmployees,
+                TotalHR = totalHR,
+                TotalTechnical = totalTechnical,
+                TotalManagers = totalManagers
+            };
+        }
+
+
+
+        public async Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(
+            string role)
+        {
+            if (string.Equals(
+                role, "Employee", StringComparison.OrdinalIgnoreCase))
+            {
+                return await _context.Employees
+                    .Select(e => new AdminDashboardPerson
+                    {
+                        Name = e.Name,
+                        Email = e.Email,
+                        Role = "Employee"
+                    })
+                    .ToListAsync();
+            }
+
+            return await _context.Users
+                .Where(u => u.Role.ToLower() == role.ToLower())
+                .Select(u => new AdminDashboardPerson
+                {
+                    Name = u.Name,
+                    Email = u.Email,
+                    Role = u.Role
+                })
+                .ToListAsync();
+        }
+
+
     }
 }
 

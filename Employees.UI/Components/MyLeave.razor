@@ -1,692 +1,4 @@
-﻿@* @page "/my-leaves"
-@layout Employees.UI.Components.Layout.Layout
-@rendermode InteractiveServer
-
-@using Employee.UI.Models
-@using Employees.UI.Services
-
-@inject LeaveService LeaveService
-@inject UserSession UserSession
-@inject NavigationManager Navigation
-
-<PageTitle>My Leave Requests</PageTitle>
-
-<div class="myleaves-page">
-
-    <!-- PAGE HEADER -->
-
-    <div class="page-header">
-
-        <div>
-            <span class="header-label">EMPLOYEE MANAGEMENT</span>
-            <h2>My Leave Requests</h2>
-            <p>Track and manage your leave application history.</p>
-        </div>
-
-        <button class="back-btn" @onclick="GoBack">
-            ← Back to Dashboard
-        </button>
-
-    </div>
-
-    @if (!UserSession.IsLoggedIn || !IsAllowedRole)
-    {
-        <div class="alert alert-warning">
-            Please login using a valid account.
-        </div>
-    }
-    else
-    {
-        <!-- SUMMARY CARDS -->
-
-        <div class="summary-grid">
-
-            <div class="summary-card">
-                <div class="summary-icon total-icon">▤</div>
-                <div>
-                    <span>Total Requests</span>
-                    <h3>@leaves.Count</h3>
-                </div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-icon pending-icon">◷</div>
-                <div>
-                    <span>Pending</span>
-                    <h3>
-                        @leaves.Count(x =>
-                            string.Equals(x.Status, "Pending",
-                            StringComparison.OrdinalIgnoreCase))
-                    </h3>
-                </div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-icon approved-icon">✓</div>
-                <div>
-                    <span>Approved</span>
-                    <h3>
-                        @leaves.Count(x =>
-                            string.Equals(x.Status, "Approved",
-                            StringComparison.OrdinalIgnoreCase))
-                    </h3>
-                </div>
-            </div>
-
-            <div class="summary-card">
-                <div class="summary-icon rejected-icon">✕</div>
-                <div>
-                    <span>Rejected</span>
-                    <h3>
-                        @leaves.Count(x =>
-                            string.Equals(x.Status, "Rejected",
-                            StringComparison.OrdinalIgnoreCase))
-                    </h3>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- LEAVE HISTORY CARD -->
-
-        <div class="history-card">
-
-            <div class="content-heading">
-
-                <div>
-                    <h4>Leave Application History</h4>
-                    <p>View all your submitted leave requests and their status.</p>
-                </div>
-
-                <button class="refresh-btn"
-                        @onclick="LoadLeaves"
-                        disabled="@isLoading">
-                    ↻ Refresh
-                </button>
-
-            </div>
-
-            @if (isLoading)
-            {
-                <div class="loading-area">
-                    <div class="spinner-border text-primary"></div>
-                    <p>Loading your leave requests...</p>
-                </div>
-            }
-            else if (!string.IsNullOrEmpty(errorMessage))
-            {
-                <div class="alert alert-danger">
-                    @errorMessage
-                </div>
-
-                <button class="btn btn-primary"
-                        @onclick="LoadLeaves">
-                    Try Again
-                </button>
-            }
-            else if (leaves.Count == 0)
-            {
-                <div class="empty-state">
-
-                    <div class="empty-icon">📅</div>
-
-                    <h5>No Leave Applications Yet</h5>
-
-                    <p>
-                        You have not applied for any leave yet.
-                        Your leave history will appear here.
-                    </p>
-
-                </div>
-            }
-            else
-            {
-                <!-- LEAVE TABLE -->
-
-                <div class="table-responsive">
-
-                    <table class="leave-table">
-
-                        <thead>
-                            <tr>
-                                <th>LEAVE ID</th>
-                                <th>APPLICANT</th>
-                                <th>LEAVE TYPE</th>
-                                <th>FROM DATE</th>
-                                <th>TO DATE</th>
-                                <th>REASON</th>
-                                <th>APPLIED DATE</th>
-                                <th>ASSIGNED TO</th>
-                                <th>STATUS</th>
-                                <th>REJECTION REASON</th>
-                                <th>REVIEWED BY</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            @foreach (var leave in leaves)
-                            {
-                                <tr @key="leave.Id">
-
-                                    <td>
-                                        <span class="leave-id">
-                                            #@leave.Id
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <strong>@leave.ApplicantName</strong>
-                                    </td>
-
-                                    <td>
-                                        <span class="leave-type">
-                                            @leave.LeaveType
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        @leave.FromDate.ToString("dd MMM yyyy")
-                                    </td>
-
-                                    <td>
-                                        @leave.ToDate.ToString("dd MMM yyyy")
-                                    </td>
-
-                                    <td class="reason-cell">
-                                        @leave.Reason
-                                    </td>
-
-                                    <td>
-                                        @leave.AppliedDate.ToString("dd MMM yyyy")
-                                    </td>
-
-                                    <td>
-                                        <span class="assigned-role">
-                                            @leave.AssignedToRole
-                                        </span>
-                                    </td>
-
-                                    <td>
-
-                                        @if (string.Equals(
-                                            leave.Status,
-                                            "Approved",
-                                            StringComparison.OrdinalIgnoreCase))
-                                        {
-                                            <span class="status-badge approved">
-                                                ✓ Approved
-                                            </span>
-                                        }
-                                        else if (string.Equals(
-                                            leave.Status,
-                                            "Rejected",
-                                            StringComparison.OrdinalIgnoreCase))
-                                        {
-                                            <span class="status-badge rejected">
-                                                ✕ Rejected
-                                            </span>
-                                        }
-                                        else
-                                        {
-                                            <span class="status-badge pending">
-                                                ◷ @leave.Status
-                                            </span>
-                                        }
-
-                                    </td>
-
-                                    <td class="rejection-cell">
-                                        @(string.IsNullOrWhiteSpace(leave.RejectionReason)
-                                            ? "-"
-                                            : leave.RejectionReason)
-                                    </td>
-
-                                    <td>
-                                        <span class="reviewer-name">
-                                            @(leave.ReviewerName ?? "-")
-                                        </span>
-                                    </td>
-
-                                </tr>
-                            }
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-            }
-
-        </div>
-    }
-
-</div>
-
-<style>
-
-    .myleaves-page {
-        padding: 30px;
-        background: #f4f7fc;
-        min-height: 100vh;
-        font-family: 'Segoe UI', sans-serif;
-    }
-
-    /* HEADER */
-
-    .page-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 28px;
-        gap: 15px;
-    }
-
-    .header-label {
-        color: #64748b;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 2px;
-    }
-
-    .page-header h2 {
-        color: #172554;
-        font-size: 28px;
-        font-weight: 700;
-        margin: 7px 0;
-    }
-
-    .page-header p {
-        color: #8491a5;
-        font-size: 14px;
-        margin: 0;
-    }
-
-    .back-btn,
-    .refresh-btn {
-        background: white;
-        border: 1px solid #dbe3ef;
-        color: #334155;
-        padding: 10px 17px;
-        border-radius: 8px;
-        font-weight: 600;
-        cursor: pointer;
-    }
-
-        .back-btn:hover,
-        .refresh-btn:hover {
-            background: #eff6ff;
-            color: #2563eb;
-        }
-
-    /* SUMMARY CARDS */
-
-    .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 18px;
-        margin-bottom: 25px;
-    }
-
-    .summary-card {
-        background: white;
-        border-radius: 12px;
-        padding: 21px;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        border: 1px solid #edf0f5;
-        box-shadow: 0 3px 15px rgba(0,0,0,.035);
-    }
-
-        .summary-card span {
-            color: #8491a5;
-            font-size: 13px;
-        }
-
-        .summary-card h3 {
-            color: #172554;
-            font-size: 24px;
-            font-weight: 700;
-            margin: 5px 0 0;
-        }
-
-    .summary-icon {
-        width: 48px;
-        height: 48px;
-        display: grid;
-        place-items: center;
-        border-radius: 12px;
-        font-size: 24px;
-        flex-shrink: 0;
-    }
-
-    .total-icon {
-        background: #eaf1ff;
-        color: #3975db;
-    }
-
-    .pending-icon {
-        background: #fff7e6;
-        color: #e99a18;
-    }
-
-    .approved-icon {
-        background: #e6f8f0;
-        color: #159765;
-    }
-
-    .rejected-icon {
-        background: #fff0f0;
-        color: #dc4242;
-    }
-
-    /* HISTORY CARD */
-
-    .history-card {
-        background: white;
-        border-radius: 13px;
-        padding: 24px;
-        border: 1px solid #edf0f5;
-        box-shadow: 0 3px 15px rgba(0,0,0,.035);
-    }
-
-    .content-heading {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 22px;
-    }
-
-        .content-heading h4 {
-            color: #172554;
-            font-size: 19px;
-            font-weight: 700;
-            margin-bottom: 6px;
-        }
-
-        .content-heading p {
-            color: #8491a5;
-            font-size: 14px;
-            margin: 0;
-        }
-
-    /* TABLE */
-
-    .leave-table {
-        width: 100%;
-        min-width: 1400px;
-        border-collapse: collapse;
-    }
-
-        .leave-table thead {
-            background: #f5f7fb;
-        }
-
-        .leave-table th {
-            color: #64748b;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 16px 12px;
-            white-space: nowrap;
-            letter-spacing: .4px;
-        }
-
-        .leave-table td {
-            padding: 17px 12px;
-            border-bottom: 1px solid #edf0f5;
-            color: #475569;
-            font-size: 13px;
-            vertical-align: middle;
-        }
-
-        .leave-table tbody tr:hover {
-            background: #fafcff;
-        }
-
-    .leave-id {
-        color: #2563eb;
-        font-weight: 700;
-    }
-
-    .leave-type {
-        background: #eef4ff;
-        color: #376bd1;
-        border-radius: 20px;
-        padding: 6px 11px;
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .assigned-role {
-        background: #f0f2f7;
-        color: #526078;
-        padding: 6px 10px;
-        border-radius: 6px;
-        font-size: 12px;
-    }
-
-    .reason-cell,
-    .rejection-cell {
-        max-width: 200px;
-        min-width: 130px;
-    }
-
-    .reviewer-name {
-        font-weight: 600;
-        color: #475569;
-    }
-
-    /* STATUS BADGES */
-
-    .status-badge {
-        display: inline-block;
-        padding: 7px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-        .status-badge.approved {
-            background: #e5f7ee;
-            color: #15945c;
-        }
-
-        .status-badge.rejected {
-            background: #fff0f0;
-            color: #dc4242;
-        }
-
-        .status-badge.pending {
-            background: #fff7e6;
-            color: #c18412;
-        }
-
-    /* EMPTY AND LOADING STATES */
-
-    .empty-state,
-    .loading-area {
-        text-align: center;
-        padding: 55px 15px;
-        color: #8491a5;
-    }
-
-    .empty-icon {
-        width: 65px;
-        height: 65px;
-        background: #eaf1ff;
-        color: #3975db;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        margin: 0 auto 15px;
-        font-size: 28px;
-    }
-
-    .empty-state h5 {
-        color: #172554;
-        font-weight: 700;
-    }
-
-    .empty-state p {
-        font-size: 14px;
-    }
-
-    button:disabled {
-        opacity: .6;
-        cursor: not-allowed;
-    }
-
-</style>
-
-
-    
-<style>
-
-    /* RESPONSIVE DESIGN */
-
-    @@media(max-width: 992px) {
-
-        .summary-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @@media(max-width: 768px) {
-
-        .myleaves-page {
-            padding: 15px;
-        }
-
-        .page-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .summary-grid {
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        .history-card {
-            padding: 15px;
-        }
-
-        .content-heading {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-    }
-
-</style>
-
-@code {
-
-    private List<LeaveRequest> leaves = new();
-
-    private bool isLoading = true;
-
-    private string errorMessage = "";
-
-    // CHECK ALLOWED USER ROLE
-
-    private bool IsAllowedRole =>
-        new[] { "Employee", "HR", "Technical", "Manager" }
-        .Contains(
-            UserSession.Role?.Trim(),
-            StringComparer.OrdinalIgnoreCase
-        );
-
-    // PAGE INITIALIZATION
-
-    protected override async Task OnInitializedAsync()
-    {
-        if (!UserSession.IsLoggedIn)
-        {
-            Navigation.NavigateTo("/login");
-            return;
-        }
-
-        if (!IsAllowedRole)
-        {
-            Navigation.NavigateTo("/login");
-            return;
-        }
-
-        await LoadLeaves();
-    }
-
-    // LOAD MY LEAVE REQUESTS
-
-    private async Task LoadLeaves()
-    {
-        isLoading = true;
-        errorMessage = "";
-
-        try
-        {
-            leaves = await LeaveService.GetMyLeavesAsync();
-        }
-        catch (Exception ex)
-        {
-            errorMessage =
-                "Unable to load leave requests: " + ex.Message;
-        }
-        finally
-        {
-            isLoading = false;
-        }
-    }
-
-    // BACK TO ROLE DASHBOARD
-
-    private void GoBack()
-    {
-        var role = UserSession.Role?.Trim();
-
-        switch (role?.ToLowerInvariant())
-        {
-            case "employee":
-
-                Navigation.NavigateTo("/employee-dashboard");
-                break;
-
-            case "hr":
-
-                Navigation.NavigateTo("/employees");
-                break;
-
-            case "technical":
-
-                Navigation.NavigateTo("/employees");
-                break;
-
-            case "manager":
-
-                Navigation.NavigateTo("/manager-dashboard");
-                break;
-
-            default:
-
-                Navigation.NavigateTo("/login");
-                break;
-        }
-    }
-
-}
- *@
-
-
-
-
-
-
-
-
-                
-@page "/my-leaves"
+﻿@page "/my-leaves"
 @layout Employees.UI.Components.Layout.Layout
 @rendermode InteractiveServer
 
@@ -698,263 +10,1567 @@
 @inject UserSession UserSession
 @inject NavigationManager Navigation
 
-<PageTitle>My Leaves</PageTitle>
+<PageTitle>My Leaves | Employee Portal</PageTitle>
 
-<div class="container-fluid py-4">
+@* <div class="leave-page"> *@
 
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-        <div>
-            <h2 class="fw-bold mb-1">My Leave Applications</h2>
-            <p class="text-muted mb-0">
-                View your leave history, status and leave balance.
-            </p>
+
+    <div class="leave-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="leave-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </div>
+
+            <div>
+                <h4>EMS Portal</h4>
+                <small>Employee Management</small>
+            </div>
         </div>
 
-        <div class="d-flex gap-2">
-            <button class="btn btn-outline-primary"
+        <!-- USER PROFILE -->
+        <div class="sidebar-profile">
+            <div class="profile-avatar">
+                @((UserSession.Name?.Length > 0)
+                    ? UserSession.Name.Substring(0, 1).ToUpper()
+                    : "U")
+            </div>
+
+            <div>
+                <strong>@UserSession.Name</strong>
+                <small>@UserSession.Role</small>
+            </div>
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a href="@DashboardUrl" class="sidebar-link">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        <a href="/apply-leave" class="sidebar-link">
+            <i class="bi bi-calendar-plus"></i>
+            Apply Leave
+        </a>
+
+        <a href="/my-leaves" class="sidebar-link active">
+            <i class="bi bi-calendar-check"></i>
+            My Leave Requests
+        </a>
+
+        @if (IsLeaveApprover)
+        {
+            <a href="/manage-leaves" class="sidebar-link">
+                <i class="bi bi-calendar-event"></i>
+                Pending Leaves
+            </a>
+        }
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" @onclick="Logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="leave-main">
+
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <div class="page-label">
+                <i class="bi bi-calendar2-check"></i>
+                EMPLOYEE PORTAL
+            </div>
+
+            <h2>My Leave Applications</h2>
+
+            <p>Track your leave requests, approvals and leave history.</p>
+        </div>
+
+        <div class="header-actions">
+
+            <button class="btn-refresh"
                     @onclick="LoadMyLeaves"
                     disabled="@IsLoading">
-                <i class="bi bi-arrow-clockwise me-1"></i>
+                <i class="bi bi-arrow-clockwise"></i>
                 Refresh
             </button>
 
-            <button class="btn btn-secondary"
-                    @onclick="GoBack">
-                <i class="bi bi-arrow-left me-1"></i>
+            <button class="btn-back" @onclick="GoBack">
+                <i class="bi bi-arrow-left"></i>
                 Back
             </button>
+
         </div>
     </div>
 
     @if (IsLoading)
     {
-        <div class="text-center py-5">
+        <div class="loading-box">
             <div class="spinner-border text-primary"></div>
-            <p class="mt-2 text-muted">Loading leave applications...</p>
+            <p>Loading your leave applications...</p>
         </div>
     }
     else if (!string.IsNullOrWhiteSpace(ErrorMessage))
     {
-        <div class="alert alert-danger">
-            <i class="bi bi-exclamation-circle me-2"></i>
+        <div class="error-box">
+            <i class="bi bi-exclamation-circle"></i>
+
             @ErrorMessage
+
+            <button class="btn btn-sm btn-outline-danger ms-3"
+                    @onclick="LoadMyLeaves">
+                Try Again
+            </button>
         </div>
     }
     else
     {
         <!-- SUMMARY CARDS -->
 
-        <div class="row g-3 mb-4">
+        <div class="summary-grid">
 
-            <div class="col-md-3 col-sm-6">
-                <div class="card summary-card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Total Leaves</p>
-                        <h3 class="fw-bold">@Leaves.Count</h3>
+            <!-- TOTAL -->
+            <div class="summary-card total-card">
+
+                <div class="summary-top">
+                    <span>Total Applications</span>
+
+                    <div class="summary-icon blue-icon">
+                        <i class="bi bi-calendar3"></i>
                     </div>
                 </div>
+
+                <h2>@Leaves.Count</h2>
+
+                <small>All leave requests</small>
+
+                <div class="card-bottom blue-bottom"></div>
+
             </div>
 
-            <div class="col-md-3 col-sm-6">
-                <div class="card summary-card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Pending</p>
-                        <h3 class="fw-bold text-warning">@PendingCount</h3>
+            <!-- PENDING -->
+            <div class="summary-card pending-card">
+
+                <div class="summary-top">
+                    <span>Pending</span>
+
+                    <div class="summary-icon orange-icon">
+                        <i class="bi bi-hourglass-split"></i>
                     </div>
                 </div>
+
+                <h2>@PendingCount</h2>
+
+                <small>Awaiting approval</small>
+
+                <div class="card-bottom orange-bottom"></div>
+
             </div>
 
-            <div class="col-md-3 col-sm-6">
-                <div class="card summary-card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Approved</p>
-                        <h3 class="fw-bold text-success">@ApprovedCount</h3>
+            <!-- APPROVED -->
+            <div class="summary-card approved-card">
+
+                <div class="summary-top">
+                    <span>Approved</span>
+
+                    <div class="summary-icon green-icon">
+                        <i class="bi bi-check-circle"></i>
                     </div>
                 </div>
+
+                <h2>@ApprovedCount</h2>
+
+                <small>Successfully approved</small>
+
+                <div class="card-bottom green-bottom"></div>
+
             </div>
 
-            <div class="col-md-3 col-sm-6">
-                <div class="card summary-card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Rejected</p>
-                        <h3 class="fw-bold text-danger">@RejectedCount</h3>
+            <!-- REJECTED -->
+            <div class="summary-card rejected-card">
+
+                <div class="summary-top">
+                    <span>Rejected</span>
+
+                    <div class="summary-icon red-icon">
+                        <i class="bi bi-x-circle"></i>
                     </div>
                 </div>
+
+                <h2>@RejectedCount</h2>
+
+                <small>Not approved</small>
+
+                <div class="card-bottom red-bottom"></div>
+
             </div>
 
         </div>
 
-        <!-- LEAVE TABLE -->
+            
+        <!-- STATUS OVERVIEW -->
 
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0 fw-bold">Leave History</h5>
+        <div class="overview-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h5>Leave Status Overview</h5>
+                    <p>Overview of your application progress</p>
+                </div>
+
+                <i class="bi bi-pie-chart-fill overview-icon"></i>
+
             </div>
 
-            <div class="card-body">
+            <div class="progress-track">
 
-                @if (Leaves.Count == 0)
-                {
-                    <div class="text-center py-5">
-                        <i class="bi bi-calendar-x display-4 text-muted"></i>
-                        <h5 class="mt-3">No Leave Applications Found</h5>
-                        <p class="text-muted">
-                            You have not applied for any leave yet.
-                        </p>
+                <div class="progress-approved"
+                     style="@($"width:{GetPercentage(ApprovedCount)}%")">
+                </div>
 
-                        <button class="btn btn-primary"
-                                @onclick="ApplyLeave">
-                            Apply for Leave
-                        </button>
+                <div class="progress-pending"
+                     style="@($"width:{GetPercentage(PendingCount)}%")">
+                </div>
+
+                <div class="progress-rejected"
+                     style="@($"width:{GetPercentage(RejectedCount)}%")">
+                </div>
+
+            </div>
+
+            <div class="progress-legend">
+
+                <span>
+                    <i class="legend-dot green-dot"></i>
+                    Approved (@ApprovedCount)
+                </span>
+
+                <span>
+                    <i class="legend-dot orange-dot"></i>
+                    Pending (@PendingCount)
+                </span>
+
+                <span>
+                    <i class="legend-dot red-dot"></i>
+                    Rejected (@RejectedCount)
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- LEAVE HISTORY -->
+
+        <div class="history-card">
+
+            <div class="history-header">
+
+                <div>
+                    <h5>Leave History</h5>
+                    <p>View and manage your leave applications</p>
+                </div>
+
+                <button class="btn-apply" @onclick="ApplyLeave">
+                    <i class="bi bi-plus-lg"></i>
+                    Apply for Leave
+                </button>
+
+            </div>
+
+
+            <!-- SEARCH AND FILTER -->
+
+            <div class="filter-area">
+
+                <div class="search-box">
+
+                    <i class="bi bi-search"></i>
+
+                    <input type="text"
+                           placeholder="Search leave type or reason..."
+                           @bind="SearchText"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <select class="status-filter"
+                        @bind="SelectedStatus">
+
+                    <option value="All">All Status</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+
+                </select>
+
+                <span class="result-count">
+                    @FilteredLeaves.Count() applications
+                </span>
+
+            </div>
+
+
+            <!-- EMPTY STATE -->
+            @if (!FilteredLeaves.Any())
+            {
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        <i class="bi bi-calendar-x"></i>
                     </div>
-                }
-                else
-                {
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead class="table-light">
+
+                    <h5>No Leave Applications Found</h5>
+
+                    <p>
+                        @if (Leaves.Count == 0)
+                        {
+                            <span>
+                                You haven't submitted any leave applications yet.
+                            </span>
+                        }
+                        else
+                        {
+                            <span>
+                                No applications match your search or selected filter.
+                            </span>
+                        }
+                    </p>
+
+                    <button class="btn-apply" @onclick="ApplyLeave">
+                        <i class="bi bi-plus-lg"></i>
+                        Apply for Leave
+                    </button>
+
+                </div>
+            }
+            else
+            {
+
+                <!-- LEAVE TABLE -->
+
+                <div class="table-responsive">
+
+                    <table class="leave-table">
+
+                        <thead>
+                            <tr>
+                                <th>LEAVE DETAILS</th>
+                                <th>LEAVE PERIOD</th>
+                                <th>DAYS</th>
+                                <th>ASSIGNED ROLE</th>
+                                <th>STATUS</th>
+                                <th>APPLIED DATE</th>
+                                <th>REVIEWED BY</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var leave in FilteredLeaves)
+                            {
                                 <tr>
-                                    @* <th>ID</th> *@
-                                    @* <th>Employee ID</th> *@
-                                    @* <th>Applicant User ID</th> *@
-                                    <th>Leave Type</th>
-                                    <th>From Date</th>
-                                    <th>To Date</th>
-                                    <th>Leave Days</th>
-                                    <th>Reason</th>
-                                    <th>Assigned Role</th>
-                                    <th>Status</th>
-                                    <th>Applied Date</th>
-                                    <th>Leave Year</th>
-                                    <th>Before Leave</th>
-                                    <th>After Leave</th>
-                                    <th>Reviewed By</th>
-                                    <th>Reviewed Role</th>
-                                    <th>Reviewed Date</th>
-                                    <th>Rejection Reason</th>
+
+                                    <!-- LEAVE DETAILS -->
+
+                                    <td>
+                                        <div class="leave-type">
+
+                                            <div class="leave-type-icon">
+                                                <i class="bi bi-calendar-event"></i>
+                                            </div>
+
+                                            <div>
+                                                <strong>@leave.LeaveType</strong>
+
+                                                <small>
+                                                    @leave.Reason
+                                                </small>
+                                            </div>
+
+                                        </div>
+                                    </td>
+
+
+                                    <!-- DATE RANGE -->
+
+                                    <td>
+                                        <div class="date-range">
+
+                                            <strong>
+                                                @leave.FromDate.ToString("dd MMM yyyy")
+                                            </strong>
+
+                                            <span>to</span>
+
+                                            <strong>
+                                                @leave.ToDate.ToString("dd MMM yyyy")
+                                            </strong>
+
+                                        </div>
+                                    </td>
+
+
+                                    <!-- DAYS -->
+
+                                    <td>
+                                        <span class="days-badge">
+                                            @leave.LeaveDays Days
+                                        </span>
+                                    </td>
+
+
+                                    <!-- ASSIGNED ROLE -->
+
+                                    <td>
+                                        @leave.AssignedToRole
+                                    </td>
+
+
+                                    <!-- STATUS -->
+
+                                    <td>
+                                        <span class="@GetStatusClass(leave.Status)">
+
+                                            <i class="@GetStatusIcon(leave.Status)"></i>
+
+                                            @leave.Status
+
+                                        </span>
+                                    </td>
+
+
+                                    <!-- APPLIED DATE -->
+
+                                    <td>
+                                        @leave.AppliedDate.ToString("dd MMM yyyy")
+                                    </td>
+
+
+                                    <!-- REVIEWED BY -->
+
+                                    <td>
+                                        @(leave.ReviewedRole ?? "Not reviewed")
+                                    </td>
+
+
+                                    <!-- ACTION -->
+
+                                    <td>
+                                        <button class="view-btn"
+                                                title="View details"
+                                                @onclick="() => SelectedLeave = leave">
+
+                                            <i class="bi bi-eye"></i>
+                                            View
+
+                                        </button>
+                                    </td>
+
                                 </tr>
-                            </thead>
+                            }
 
-                            <tbody>
-                                @foreach (var leave in Leaves)
-                                {
-                                    <tr>
-                                        @* <td>@leave.Id</td> *@
-                                        @* <td>@(leave.EmployeeId?.ToString() ?? "-")</td> *@
-                                       @*  <td>@(leave.ApplicantUserId?.ToString() ?? "-")</td> *@
-                                        <td>@leave.LeaveType</td>
-                                        <td>@leave.FromDate.ToString("dd MMM yyyy")</td>
-                                        <td>@leave.ToDate.ToString("dd MMM yyyy")</td>
-                                        <td>@leave.LeaveDays</td>
-                                        <td class="reason-cell">@leave.Reason</td>
-                                        <td>@leave.AssignedToRole</td>
+                        </tbody>
 
-                                        <td>
-                                            <span class="@GetStatusClass(leave.Status)">
-                                                @leave.Status
-                                            </span>
-                                        </td>
+                    </table>
 
-                                        <td>@leave.AppliedDate.ToString("dd MMM yyyy")</td>
-                                        <td>@leave.LeaveYear</td>
-                                        <td>@leave.BeforeLeave</td>
-                                        <td>@leave.AfterLeave</td>
-                                        <td>@(leave.ReviewedBy?.ToString() ?? "-")</td>
-                                        <td>@(leave.ReviewedRole ?? "-")</td>
-                                        <td>
-                                            @(leave.ReviewedDate?.ToString("dd MMM yyyy") ?? "-")
-                                        </td>
-                                        <td class="reason-cell">
-                                            @(leave.RejectionReason ?? "-")
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                }
+                </div>
 
-            </div>
+            }
+
         </div>
+
     }
+
+    </main>
 
 </div>
 
-<style>
-    .summary-card {
-        border-radius: 12px;
-        transition: transform .2s ease;
+<footer class="dashboard-footer">
+    © 2026 EmployeeHub. All rights reserved.
+</footer>
+
+
+                                                
+<!-- DETAILS MODAL -->
+@if (SelectedLeave != null)
+{
+    <div class="modal-overlay" @onclick="CloseDetails">
+
+        <div class="details-modal"
+             @onclick:stopPropagation="true">
+
+            <div class="modal-header-custom">
+
+                <div>
+                    <span class="page-label">
+                        LEAVE APPLICATION
+                    </span>
+
+                    <h4>Application Details</h4>
+                </div>
+
+                <button class="close-btn"
+                        @onclick="CloseDetails">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+
+            <div class="modal-body-custom">
+
+                <div class="modal-status">
+
+                    <span class="@GetStatusClass(SelectedLeave.Status)">
+                        <i class="@GetStatusIcon(SelectedLeave.Status)"></i>
+                        @SelectedLeave.Status
+                    </span>
+
+                </div>
+
+
+                <div class="details-grid">
+
+                    <div class="detail-item">
+                        <label>Leave Type</label>
+                        <strong>@SelectedLeave.LeaveType</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Leave Year</label>
+                        <strong>@SelectedLeave.LeaveYear</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>From Date</label>
+                        <strong>
+                            @SelectedLeave.FromDate.ToString("dd MMM yyyy")
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>To Date</label>
+                        <strong>
+                            @SelectedLeave.ToDate.ToString("dd MMM yyyy")
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Total Leave Days</label>
+                        <strong>@SelectedLeave.LeaveDays</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Assigned Role</label>
+                        <strong>@SelectedLeave.AssignedToRole</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Applied Date</label>
+                        <strong>
+                            @SelectedLeave.AppliedDate.ToString("dd MMM yyyy")
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Reviewed By</label>
+                        <strong>
+                            @(SelectedLeave.ReviewedBy?.ToString() ?? "-")
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Reviewed Role</label>
+                        <strong>
+                            @(SelectedLeave.ReviewedRole ?? "-")
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Reviewed Date</label>
+                        <strong>
+                            @(SelectedLeave.ReviewedDate?.ToString("dd MMM yyyy") ?? "-")
+                        </strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Leave Balance Before</label>
+                        <strong>@SelectedLeave.BeforeLeave</strong>
+                    </div>
+
+                    <div class="detail-item">
+                        <label>Leave Balance After</label>
+                        <strong>@SelectedLeave.AfterLeave</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="reason-detail">
+
+                    <label>Reason for Leave</label>
+
+                    <p>@SelectedLeave.Reason</p>
+
+                </div>
+
+
+                @if (!string.IsNullOrWhiteSpace(SelectedLeave.RejectionReason))
+                {
+                    <div class="rejection-detail">
+
+                        <label>
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Rejection Reason
+                        </label>
+
+                        <p>@SelectedLeave.RejectionReason</p>
+
+                    </div>
+                }
+
+            </div>
+
+
+            <div class="modal-footer-custom">
+
+                <button class="btn-back"
+                        @onclick="CloseDetails">
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+
+
+ <style>
+     
+
+    /* MAIN DASHBOARD */
+
+    .leave-dashboard {
+        display: flex;
+        min-height: 100vh;
+        background: #f5f7fb;
+        color: #263248;
+        font-family: 'Segoe UI', sans-serif;
     }
 
-        .summary-card:hover {
-            transform: translateY(-3px);
+    /* SIDEBAR */
+
+    .leave-sidebar {
+        width: 255px;
+        min-width: 255px;
+        background: #17243b;
+        color: white;
+        padding: 25px 16px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 8px 30px;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        background: #4776e6;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+    }
+
+    .sidebar-brand h4 {
+        font-size: 19px;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .sidebar-brand small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 10px;
+        background: #23334e;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .profile-avatar {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 50%;
+        background: #4776e6;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .sidebar-profile strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .sidebar-profile small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-heading {
+        font-size: 10px;
+        font-weight: 700;
+        color: #8292aa;
+        letter-spacing: 1px;
+        padding: 12px 10px;
+    }
+
+    .sidebar-link {
+        color: #c4cede;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        margin-bottom: 5px;
+        transition: .2s;
+    }
+
+        .sidebar-link i {
+            font-size: 17px;
         }
 
-    .table th {
-        white-space: nowrap;
-        font-size: 13px;
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: #344b70;
+            color: white;
+        }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 30px;
     }
 
-    .table td {
-        font-size: 13px;
-        white-space: nowrap;
+    .logout-button {
+        width: 100%;
+        padding: 12px;
+        background: #3a2935;
+        color: #ffb8bd;
+        border: none;
+        border-radius: 9px;
+        text-align: left;
+        cursor: pointer;
     }
 
-    .reason-cell {
-        min-width: 180px;
-        max-width: 250px;
-        white-space: normal !important;
+        .logout-button:hover {
+            background: #653442;
+        }
+
+    /* MAIN CONTENT */
+
+    .leave-main {
+        flex: 1;
+        min-width: 0;
     }
 
-    .status-badge {
-        display: inline-block;
-        padding: 6px 12px;
-        border-radius: 20px;
+    .leave-page {
+        padding: 28px;
+        background: #f5f7fb;
+        min-height: 100vh;
+    }
+
+    /* FOOTER */
+
+    .dashboard-footer {
+        text-align: center;
+        color: #9aa3b2;
         font-size: 12px;
-        font-weight: 600;
+        padding: 15px;
+        background: #f5f7fb;
     }
 
-    .status-pending {
-        background: #fff3cd;
-        color: #856404;
+    /* RESPONSIVE */
+
+    @@media (max-width: 992px) {
+        .leave-sidebar {
+            width: 215px;
+            min-width: 215px;
+        }
+
+        .leave-page {
+            padding: 20px;
+        }
     }
 
-    .status-approved {
-        background: #d1e7dd;
-        color: #0f5132;
+    @@media (max-width: 768px) {
+
+        .leave-dashboard {
+            display: block;
+        }
+
+        .leave-sidebar {
+            width: 100%;
+            min-width: 100%;
+            padding: 15px;
+        }
+
+        .sidebar-profile,
+        .sidebar-heading,
+        .sidebar-bottom {
+            display: none;
+        }
+
+        .sidebar-brand {
+            padding-bottom: 15px;
+        }
+
+        .sidebar-link {
+            display: inline-flex;
+            margin: 3px;
+            padding: 9px;
+            font-size: 11px;
+        }
+
+        .leave-page {
+            padding: 15px;
+        }
     }
 
-    .status-rejected {
-        background: #f8d7da;
-        color: #842029;
-    }
 
-    .status-default {
-        background: #e2e3e5;
-        color: #41464b;
-    }
+.leave-page {
+padding: 28px;
+background: #f5f7fb;
+min-height: 100vh;
+color: #263248;
+}
+
+.page-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 20px;
+margin-bottom: 28px;
+}
+
+.page-label {
+color: #6476dc;
+font-size: 11px;
+font-weight: 800;
+letter-spacing: 1.5px;
+}
+
+.page-header h2 {
+font-size: 27px;
+font-weight: 750;
+margin: 8px 0;
+color: #1e293b;
+}
+
+.page-header p,
+.section-heading p,
+.history-header p {
+color: #8792a5;
+font-size: 13px;
+margin: 0;
+}
+
+.header-actions {
+display: flex;
+gap: 10px;
+}
+
+.btn-refresh,
+.btn-back {
+border: 1px solid #e0e5ee;
+background: white;
+color: #45536a;
+border-radius: 8px;
+padding: 10px 16px;
+font-size: 13px;
+font-weight: 600;
+}
+
+.btn-refresh:hover,
+.btn-back:hover {
+background: #eef1ff;
+color: #5869d9;
+}
+
+.summary-grid {
+display: grid;
+grid-template-columns: repeat(4, 1fr);
+gap: 18px;
+margin-bottom: 22px;
+}
+
+.summary-card {
+background: white;
+padding: 21px;
+border-radius: 13px;
+position: relative;
+overflow: hidden;
+box-shadow: 0 3px 15px rgba(30, 50, 90, .045);
+}
+
+.summary-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+color: #778399;
+font-size: 13px;
+font-weight: 600;
+}
+
+.summary-icon {
+width: 42px;
+height: 42px;
+display: grid;
+place-items: center;
+border-radius: 11px;
+font-size: 19px;
+}
+
+.summary-card h2 {
+font-size: 30px;
+font-weight: 750;
+margin: 15px 0 3px;
+}
+
+.summary-card small {
+color: #a0a9b8;
+font-size: 12px;
+}
+
+.blue-icon {
+background: #edf1ff;
+color: #536ee7;
+}
+
+.orange-icon {
+background: #fff3e5;
+color: #f29a38;
+}
+
+.green-icon {
+background: #e7f8ef;
+color: #27a66d;
+}
+
+.red-icon {
+background: #ffeded;
+color: #e45c67;
+}
+
+.total-card h2 { color: #536ee7; }
+.pending-card h2 { color: #ed9b35; }
+.approved-card h2 { color: #27a66d; }
+.rejected-card h2 { color: #e45c67; }
+
+.card-bottom {
+position: absolute;
+bottom: 0;
+left: 0;
+height: 3px;
+width: 100%;
+}
+
+.blue-bottom { background: #6479ec; }
+.orange-bottom { background: #f2a348; }
+.green-bottom { background: #39b77e; }
+.red-bottom { background: #e96c75; }
+
+.overview-card,
+.history-card {
+background: white;
+border-radius: 13px;
+padding: 23px;
+box-shadow: 0 3px 15px rgba(30, 50, 90, .045);
+margin-bottom: 22px;
+}
+
+.section-heading {
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.section-heading h5,
+.history-header h5 {
+font-size: 16px;
+font-weight: 750;
+margin-bottom: 5px;
+}
+
+.overview-icon {
+font-size: 22px;
+color: #6479ec;
+}
+
+.progress-track {
+height: 11px;
+background: #f0f1f5;
+border-radius: 20px;
+overflow: hidden;
+display: flex;
+margin-top: 24px;
+}
+
+.progress-approved { background: #35b77c; }
+.progress-pending { background: #f1a441; }
+.progress-rejected { background: #e96a75; }
+
+.progress-legend {
+display: flex;
+gap: 24px;
+flex-wrap: wrap;
+margin-top: 17px;
+color: #768197;
+font-size: 12px;
+}
+
+.legend-dot {
+display: inline-block;
+height: 9px;
+width: 9px;
+border-radius: 50%;
+margin-right: 5px;
+}
+
+.green-dot { background: #35b77c; }
+.orange-dot { background: #f1a441; }
+.red-dot { background: #e96a75; }
+
+
+.history-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 15px;
+flex-wrap: wrap;
+margin-bottom: 23px;
+}
+
+.btn-apply {
+background: #586fe0;
+color: white;
+border: 0;
+padding: 11px 18px;
+border-radius: 8px;
+font-size: 13px;
+font-weight: 650;
+}
+
+.btn-apply:hover {
+background: #4359c7;
+color: white;
+}
+
+.filter-area {
+display: flex;
+gap: 13px;
+align-items: center;
+flex-wrap: wrap;
+margin-bottom: 20px;
+}
+
+.search-box {
+display: flex;
+align-items: center;
+gap: 10px;
+border: 1px solid #e5e9f0;
+padding: 10px 13px;
+border-radius: 8px;
+flex: 1;
+min-width: 220px;
+color: #9aa4b5;
+}
+
+.search-box input {
+width: 100%;
+border: 0;
+outline: none;
+font-size: 13px;
+color: #344054;
+}
+
+.status-filter {
+border: 1px solid #e5e9f0;
+border-radius: 8px;
+padding: 11px 15px;
+background: white;
+color: #536078;
+font-size: 13px;
+min-width: 145px;
+}
+
+.result-count {
+color: #9aa4b5;
+font-size: 12px;
+}
+
+.leave-table {
+width: 100%;
+border-collapse: collapse;
+min-width: 950px;
+}
+
+.leave-table thead {
+background: #f7f8fc;
+}
+
+.leave-table th {
+padding: 15px 13px;
+color: #929caf;
+font-size: 10px;
+letter-spacing: .6px;
+font-weight: 750;
+white-space: nowrap;
+}
+
+.leave-table td {
+padding: 17px 13px;
+border-bottom: 1px solid #f0f2f6;
+font-size: 12px;
+color: #68758b;
+white-space: nowrap;
+}
+
+.leave-table tbody tr:hover {
+background: #fafbff;
+}
+
+.leave-type {
+display: flex;
+align-items: center;
+gap: 11px;
+max-width: 210px;
+}
+
+.leave-type-icon {
+height: 36px;
+min-width: 36px;
+display: grid;
+place-items: center;
+border-radius: 9px;
+background: #eef1ff;
+color: #5b70dc;
+font-size: 16px;
+}
+
+.leave-type strong {
+display: block;
+color: #344054;
+font-size: 12px;
+}
+
+.leave-type small {
+display: block;
+max-width: 170px;
+color: #9aa4b5;
+margin-top: 4px;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.date-range {
+display: flex;
+flex-direction: column;
+gap: 3px;
+}
+
+.date-range strong {
+font-size: 11px;
+color: #566277;
+}
+
+.date-range span {
+font-size: 10px;
+color: #a1a9b8;
+}
+
+.days-badge {
+background: #f0f3ff;
+color: #596fd8;
+border-radius: 6px;
+padding: 6px 9px;
+font-weight: 700;
+font-size: 11px;
+}
+
+.status-badge {
+display: inline-flex;
+align-items: center;
+gap: 5px;
+padding: 6px 11px;
+border-radius: 20px;
+font-size: 11px;
+font-weight: 700;
+}
+
+.status-pending {
+background: #fff4df;
+color: #d58a22;
+}
+
+.status-approved {
+background: #e5f8ed;
+color: #269963;
+}
+
+.status-rejected {
+background: #ffebed;
+color: #db5864;
+}
+
+.status-default {
+background: #eef0f4;
+color: #697386;
+}
+
+.view-btn {
+border: 1px solid #e1e6f1;
+background: white;
+color: #5a70d9;
+padding: 7px 11px;
+border-radius: 7px;
+font-size: 11px;
+font-weight: 650;
+}
+
+.view-btn:hover {
+background: #eef1ff;
+}
+
+.empty-state {
+text-align: center;
+padding: 55px 15px;
+}
+
+.empty-icon {
+height: 65px;
+width: 65px;
+display: grid;
+place-items: center;
+background: #f0f2ff;
+color: #6479df;
+font-size: 27px;
+border-radius: 18px;
+margin: auto auto 18px;
+}
+
+.empty-state h5 {
+font-weight: 700;
+}
+
+.empty-state p {
+color: #98a2b3;
+font-size: 13px;
+margin-bottom: 20px;
+}
+
+.loading-box {
+text-align: center;
+padding: 80px 20px;
+color: #8290a5;
+}
+
+.loading-box p {
+margin-top: 15px;
+font-size: 13px;
+}
+
+.error-box {
+background: #fff0f0;
+color: #cb414b;
+border: 1px solid #ffd4d4;
+border-radius: 10px;
+padding: 18px;
+}
+
+/* DETAILS MODAL */
+
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(20, 30, 55, .55);
+z-index: 9999;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 15px;
+overflow-y: auto;
+}
+
+.details-modal {
+background: white;
+width: 100%;
+max-width: 700px;
+max-height: 90vh;
+overflow-y: auto;
+border-radius: 15px;
+box-shadow: 0 15px 50px rgba(0,0,0,.15);
+}
+
+.modal-header-custom {
+padding: 22px 25px;
+border-bottom: 1px solid #edf0f5;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.modal-header-custom h4 {
+font-size: 19px;
+font-weight: 750;
+margin: 6px 0 0;
+}
+
+.close-btn {
+height: 35px;
+width: 35px;
+border: 0;
+border-radius: 8px;
+background: #f2f4f8;
+color: #64748b;
+}
+
+.modal-body-custom {
+padding: 24px;
+}
+
+.modal-status {
+margin-bottom: 20px;
+}
+
+.details-grid {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 17px;
+}
+
+.detail-item {
+padding: 13px;
+background: #f8f9fc;
+border-radius: 8px;
+}
+
+.detail-item label,
+.reason-detail label,
+.rejection-detail label {
+display: block;
+color: #939daf;
+font-size: 11px;
+margin-bottom: 7px;
+}
+
+.detail-item strong {
+color: #344054;
+font-size: 13px;
+}
+
+.reason-detail,
+.rejection-detail {
+padding: 15px;
+border-radius: 9px;
+margin-top: 17px;
+background: #f8f9fc;
+}
+
+.reason-detail p,
+.rejection-detail p {
+font-size: 13px;
+color: #526078;
+margin: 0;
+overflow-wrap: anywhere;
+}
+
+.rejection-detail {
+background: #fff1f1;
+}
+
+.rejection-detail label {
+color: #d14d59;
+font-weight: 700;
+}
+
+.modal-footer-custom {
+padding: 15px 24px;
+border-top: 1px solid #edf0f5;
+display: flex;
+justify-content: flex-end;
+}
+
+/* RESPONSIVE DESIGN */
+
+@@media (max-width: 1000px) {
+.summary-grid {
+grid-template-columns: repeat(2, 1fr);
+}
+}
+
+@@media (max-width: 600px) {
+
+.leave-page {
+padding: 15px;
+}
+
+.page-header h2 {
+font-size: 22px;
+}
+
+.summary-grid {
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+}
+
+.summary-card {
+padding: 15px;
+}
+
+.summary-top {
+font-size: 11px;
+}
+
+.summary-card h2 {
+font-size: 25px;
+}
+
+.overview-card,
+.history-card {
+padding: 15px;
+}
+
+.progress-legend {
+gap: 12px;
+}
+
+.history-header {
+align-items: flex-start;
+}
+
+.filter-area {
+align-items: stretch;
+}
+
+.search-box {
+flex-basis: 100%;
+}
+
+.status-filter {
+flex: 1;
+}
+
+.details-grid {
+grid-template-columns: 1fr;
+}
+
+.header-actions {
+width: 100%;
+}
+
+.header-actions button {
+flex: 1;
+}
+}
 </style>
 
+
 @code {
+
     private List<LeaveRequest> Leaves = new();
 
     private bool IsLoading = true;
+
     private string ErrorMessage = string.Empty;
+
+    private string SearchText = string.Empty;
+
+    private string SelectedStatus = "All";
+
+    private LeaveRequest? SelectedLeave;
+
+
+    // FILTER LEAVES
+
+    private IEnumerable<LeaveRequest> FilteredLeaves =>
+        Leaves.Where(x =>
+            (SelectedStatus == "All" ||
+             string.Equals(
+                 x.Status,
+                 SelectedStatus,
+                 StringComparison.OrdinalIgnoreCase))
+            &&
+            (string.IsNullOrWhiteSpace(SearchText) ||
+             (x.LeaveType?.Contains(
+                 SearchText,
+                 StringComparison.OrdinalIgnoreCase) ?? false) ||
+             (x.Reason?.Contains(
+                 SearchText,
+                 StringComparison.OrdinalIgnoreCase) ?? false))
+        );
+
+
+    // PENDING COUNT
 
     private int PendingCount =>
         Leaves.Count(x => string.Equals(
-            x.Status, "Pending",
+            x.Status,
+            "Pending",
             StringComparison.OrdinalIgnoreCase));
+
+
+    // APPROVED COUNT
 
     private int ApprovedCount =>
         Leaves.Count(x => string.Equals(
-            x.Status, "Approved",
+            x.Status,
+            "Approved",
             StringComparison.OrdinalIgnoreCase));
+
+
+    // REJECTED COUNT
 
     private int RejectedCount =>
         Leaves.Count(x => string.Equals(
-            x.Status, "Rejected",
+            x.Status,
+            "Rejected",
             StringComparison.OrdinalIgnoreCase));
+
+
+    // INITIALIZATION
 
     protected override async Task OnInitializedAsync()
     {
@@ -976,9 +1592,13 @@
         await LoadMyLeaves();
     }
 
+
+    // LOAD LEAVES
+
     private async Task LoadMyLeaves()
     {
         IsLoading = true;
+
         ErrorMessage = string.Empty;
 
         try
@@ -997,31 +1617,137 @@
         }
     }
 
+
+    // PROGRESS BAR PERCENTAGE
+
+    private double GetPercentage(int count)
+    {
+        return Leaves.Count == 0
+            ? 0
+            : (double)count / Leaves.Count * 100;
+    }
+
+
+    // STATUS CLASS
+
     private string GetStatusClass(string? status)
     {
         return status?.ToLowerInvariant() switch
         {
             "pending" => "status-badge status-pending",
+
             "approved" => "status-badge status-approved",
+
             "rejected" => "status-badge status-rejected",
+
             _ => "status-badge status-default"
         };
     }
+
+
+    // STATUS ICON
+
+    private string GetStatusIcon(string? status)
+    {
+        return status?.ToLowerInvariant() switch
+        {
+            "pending" => "bi bi-hourglass-split",
+
+            "approved" => "bi bi-check-circle-fill",
+
+            "rejected" => "bi bi-x-circle-fill",
+
+            _ => "bi bi-info-circle"
+        };
+    }
+
+
+    // CLOSE DETAILS MODAL
+
+    private void CloseDetails()
+    {
+        SelectedLeave = null;
+    }
+
+
+
+
+
+    // DASHBOARD URL BASED ON ROLE
+
+    private string DashboardUrl =>
+        UserSession.Role?.Trim().ToLowerInvariant() switch
+        {
+            "employee" => "/employee-dashboard",
+            "manager" => "/manager-dashboard",
+            "hr" => "/employees",
+            "technical" => "/employees",
+            _ => "/login"
+        };
+
+    // LEAVE APPROVER ACCESS
+
+    private bool IsLeaveApprover =>
+        UserSession.Role?.Trim().ToLowerInvariant() is
+            "hr" or "technical" or "manager";
+
+    // LOGOUT
+
+    private void Logout()
+    {
+        UserSession.Logout();
+
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+
+
+
+    // APPLY LEAVE
 
     private void ApplyLeave()
     {
         Navigation.NavigateTo("/apply-leave");
     }
 
+
+    // BACK NAVIGATION
+
     private void GoBack()
     {
         var role = UserSession.Role;
 
-        if (role.Equals("Employee", StringComparison.OrdinalIgnoreCase))
+        if (role.Equals(
+            "Employee",
+            StringComparison.OrdinalIgnoreCase))
+        {
             Navigation.NavigateTo("/employee-dashboard");
-        else if (role.Equals("Manager", StringComparison.OrdinalIgnoreCase))
+        }
+        else if (role.Equals(
+            "Manager",
+            StringComparison.OrdinalIgnoreCase))
+        {
             Navigation.NavigateTo("/manager-dashboard");
+        }
         else
+        {
             Navigation.NavigateTo("/employees");
+        }
     }
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

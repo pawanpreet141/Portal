@@ -11,7 +11,88 @@
 
 <PageTitle>Manage Leave Requests</PageTitle>
 
-<div class="leave-page">
+@* <div class="leave-page"> *@
+
+    <div class="apply-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="apply-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </div>
+            <div>
+                <h4>EMS Portal</h4>
+                <small>Employee Management</small>
+            </div>
+        </div>
+
+        <!-- USER PROFILE -->
+        <div class="sidebar-profile">
+            <div class="profile-avatar">
+                @((UserSession.Name?.Length > 0)
+                    ? UserSession.Name.Substring(0, 1).ToUpper()
+                    : "U")
+            </div>
+
+            <div>
+                <strong>@UserSession.Name</strong>
+                <small>@UserSession.Role</small>
+            </div>
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a href="@DashboardUrl" class="sidebar-link">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        @if (UserSession.Role?.Trim().Equals(
+            "Admin",
+            StringComparison.OrdinalIgnoreCase) == true)
+        {
+            <a href="/manage-leaves" class="sidebar-link active">
+                <i class="bi bi-calendar-check"></i>
+                Manage Leave
+            </a>
+        }
+        else
+        {
+            <a href="/apply-leave" class="sidebar-link">
+                <i class="bi bi-calendar-plus"></i>
+                Apply Leave
+            </a>
+
+            <a href="/my-leaves" class="sidebar-link">
+                <i class="bi bi-calendar-check"></i>
+                My Leave Requests
+            </a>
+
+            @if (IsLeaveApprover)
+            {
+                <a href="/manage-leaves" class="sidebar-link active">
+                    <i class="bi bi-calendar-event"></i>
+                    Pending Leaves
+                </a>
+            }
+        }
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" @onclick="Logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="apply-main">
+
+        <div class="leave-page">
+
 
     <div class="leave-header">
         <div>
@@ -225,9 +306,226 @@
 
         </div>
     }
+
+
+        </div>
+
+    </main>
+
 </div>
 
+<footer class="dashboard-footer">
+    © 2026 EmployeeHub. All rights reserved.
+</footer>
+
+
 <style>
+
+   
+    /* MAIN LAYOUT */
+
+    .apply-dashboard {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f6fb;
+        color: #263247;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* SIDEBAR */
+
+    .apply-sidebar {
+        width: 255px;
+        min-width: 255px;
+        background: #17243b;
+        color: white;
+        padding: 25px 16px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 8px 30px;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        background: #4776e6;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+    }
+
+    .sidebar-brand h4 {
+        font-size: 19px;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .sidebar-brand small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 10px;
+        background: #23334e;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .profile-avatar {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 50%;
+        background: #4776e6;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .sidebar-profile strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .sidebar-profile small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-heading {
+        font-size: 10px;
+        font-weight: 700;
+        color: #8292aa;
+        letter-spacing: 1px;
+        padding: 12px 10px;
+    }
+
+    .sidebar-link {
+        color: #c4cede;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        margin-bottom: 5px;
+        transition: .2s;
+    }
+
+        .sidebar-link i {
+            font-size: 17px;
+        }
+
+        .sidebar-link:hover,
+        .sidebar-link.active {
+            background: #344b70;
+            color: white;
+        }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 30px;
+    }
+
+    .logout-button {
+        width: 100%;
+        padding: 12px;
+        background: #3a2935;
+        color: #ffb8bd;
+        border: none;
+        border-radius: 9px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .logout-button:hover {
+            background: #653442;
+        }
+
+    /* MAIN CONTENT */
+
+    .apply-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .leave-page {
+        padding: 30px;
+        background: #f4f6fb;
+        min-height: 100vh;
+    }
+
+    /* FOOTER */
+
+    .dashboard-footer {
+        text-align: center;
+        color: #9aa3b2;
+        font-size: 12px;
+        padding: 15px;
+        background: #f5f7fb;
+    }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 992px) {
+        .apply-sidebar {
+            width: 215px;
+            min-width: 215px;
+        }
+
+        .leave-page {
+            padding: 20px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .apply-dashboard {
+            display: block;
+        }
+
+        .apply-sidebar {
+            width: 100%;
+            min-width: 100%;
+            padding: 15px;
+        }
+
+            .sidebar-profile,
+            .apply-sidebar .sidebar-heading,
+            .sidebar-bottom {
+                display: none;
+            }
+
+        .sidebar-brand {
+            padding-bottom: 15px;
+        }
+
+        .sidebar-link {
+            display: inline-flex;
+            margin: 3px;
+            padding: 9px;
+            font-size: 11px;
+        }
+
+        .leave-page {
+            padding: 15px;
+        }
+    }
+
+
 
     .leave-page {
         padding: 30px;
@@ -690,6 +988,38 @@
             isProcessing = false;
         }
     }
+
+
+
+
+    // ROLE BASED DASHBOARD URL
+
+    private string DashboardUrl =>
+    UserSession.Role?.Trim().ToLowerInvariant() switch
+    {
+        "admin" => "/admin-dashboard",
+        "employee" => "/employee-dashboard",
+        "manager" => "/manager-dashboard",
+        "hr" => "/employees",
+        "technical" => "/employees",
+        _ => "/login"
+    };
+
+    // LEAVE APPROVER ACCESS
+    private bool IsLeaveApprover =>
+    UserSession.Role?.Trim().ToLowerInvariant() is
+        "admin" or "hr" or "technical" or "manager";
+
+
+    // LOGOUT
+
+    private void Logout()
+    {
+        UserSession.Logout();
+
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+
 
     // BACK TO ROLE DASHBOARD
 

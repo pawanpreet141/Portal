@@ -51,6 +51,17 @@ namespace Employees.UI.Services
         }
 
 
+
+        public async Task<AdminDashboardModel?> GetAdminDashboard()
+        {
+            return await GetAsync<AdminDashboardModel>(
+                "api/Admin/dashboard-stats");
+        }
+
+
+
+
+
         public async Task<HttpResponseMessage> PutAsync<T>(
             string url, T data)
         {
@@ -496,6 +507,26 @@ namespace Employees.UI.Services
                 };
             }
         }
+
+
+        public async Task<List<AdminDashboardPerson>?> GetAdminDashboardPeople(
+            string role)
+        {
+            try
+            {
+                string url = "api/Admin/dashboard-people?role=" +
+                             Uri.EscapeDataString(role);
+
+                return await GetAsync<List<AdminDashboardPerson>>(url);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Dashboard people error: " + ex.Message);
+                return null;
+            }
+        }
+
+
     }
 
 
@@ -538,11 +569,6 @@ namespace Employees.UI.Services
         public string Department { get; set; } = string.Empty;
     }
 
-    //public class ApiResponse
-    //{
-    //    public bool Success { get; set; }
-    //    public string Message { get; set; } = string.Empty;
-    //}
 
     public class ApiResponse
     {

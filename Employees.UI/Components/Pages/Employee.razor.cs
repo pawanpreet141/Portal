@@ -67,22 +67,20 @@ namespace Employees.UI.Components.Pages
         }
 
         // SHOW ADD FORM
-
         private void ShowAddForm()
         {
-            employee = new Employee1
-            {
-                Team = string.Empty
-            };
-
+            editingId = 0;
+            employee = new Employee1();
             employeePassword = string.Empty;
 
-            editingId = 0;
-
             Message = string.Empty;
+            IsSuccess = false;
 
             showForm = true;
         }
+
+
+
 
         // EDIT EMPLOYEE
 
@@ -267,19 +265,17 @@ namespace Employees.UI.Components.Pages
 
 
         // CANCEL FORM
-
         private void Cancel()
         {
             showForm = false;
+            editingId = 0;
 
             employee = new Employee1();
-
             employeePassword = string.Empty;
-
-            editingId = 0;
 
             Message = string.Empty;
         }
+
 
         // LOGOUT
 

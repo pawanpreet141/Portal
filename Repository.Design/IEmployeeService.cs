@@ -22,4 +22,8 @@ public interface IEmployeeService
     Task<bool> DeleteAsync(
         int id,
         int userId);
+
+    Task<AdminDashboardStats> GetAdminDashboardStatsAsync();
+
+    Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(string role);
 }

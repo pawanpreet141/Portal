@@ -17,9 +17,23 @@
     <!-- SIDEBAR -->
     <aside class="sidebar">
 
+
         <div class="brand">
             <div class="brand-icon">E</div>
             <span>Employee<span class="brand-light">Hub</span></span>
+        </div>
+
+        <div class="profile">
+            <div class="avatar">
+                @(string.IsNullOrWhiteSpace(UserSession.Name)
+                    ? "U"
+                    : UserSession.Name.Substring(0, 1).ToUpper())
+            </div>
+
+            <div>
+                <strong>@UserSession.Name</strong>
+                <small>@UserSession.Role</small>
+            </div>
         </div>
 
         <div class="sidebar-label">MAIN MENU</div>
@@ -27,11 +41,6 @@
         <a class="nav-link active" href="/employees">
             <i class="bi bi-grid"></i>
             Dashboard
-        </a>
-
-        <a class="nav-link" href="/employees">
-            <i class="bi bi-people"></i>
-            Employees
         </a>
 
         <button class="nav-link" @onclick="ApplyLeave">
@@ -54,19 +63,6 @@
         }
 
         <div class="sidebar-bottom">
-
-            <div class="profile">
-                <div class="avatar">
-                    @(string.IsNullOrWhiteSpace(UserSession.Name)
-                        ? "U"
-                        : UserSession.Name.Substring(0, 1).ToUpper())
-                </div>
-
-                <div>
-                    <strong>@UserSession.Name</strong>
-                    <small>@UserSession.Role</small>
-                </div>
-            </div>
 
             <button class="logout-btn" @onclick="Logout">
                 <i class="bi bi-box-arrow-right"></i>
@@ -99,49 +95,55 @@
             </div>
         }
 
-        <!-- STATISTICS -->
-        <div class="stats-grid">
 
-            <div class="stat-card">
-                <div class="stat-icon purple">
-                    <i class="bi bi-people"></i>
+        @if (!showForm)
+        {
+            <!-- STATISTICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">
+                        <i class="bi bi-people"></i>
+                    </div>
+
+                    <div>
+                        <span>Total Employees</span>
+                        <h3>@(employees?.Count ?? 0)</h3>
+                    </div>
                 </div>
 
-                <div>
-                    <span>Total Employees</span>
-                    <h3>@(employees?.Count ?? 0)</h3>
-                </div>
-            </div>
+                <div class="stat-card">
+                    <div class="stat-icon blue">
+                        <i class="bi bi-building"></i>
+                    </div>
 
-            <div class="stat-card">
-                <div class="stat-icon blue">
-                    <i class="bi bi-building"></i>
-                </div>
+                    <div>
+                        <span>Departments</span>
+                        <h3>
+                            @(
+                                                    employees?.Select(x => x.Team)
+                                                                        .Where(x => !string.IsNullOrWhiteSpace(x))
+                                                                        .Distinct().Count() ?? 0
+                                        )
+                                    </h3>
+                                </div>
+                            </div>
 
-                <div>
-                    <span>Departments</span>
-                    <h3>
-                        @(employees?.Select(x => x.Team)
-                            .Where(x => !string.IsNullOrWhiteSpace(x))
-                            .Distinct().Count() ?? 0)
-                    </h3>
-                </div>
-            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon green">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
 
-            <div class="stat-card">
-                <div class="stat-icon green">
-                    <i class="bi bi-cash-stack"></i>
-                </div>
+                                <div>
+                                    <span>Total Salary</span>
+                                    <h3>
+                                        @((employees?.Sum(x => x.Salary) ?? 0).ToString("N0"))
+                                    </h3>
+                                </div>
+                            </div>
 
-                <div>
-                    <span>Total Salary</span>
-                    <h3>
-                        @((employees?.Sum(x => x.Salary) ?? 0).ToString("N0"))
-                    </h3>
-                </div>
-            </div>
-
-        </div>
+                        </div>
+        }
 
         <!-- ADD / EDIT FORM -->
         @if (showForm)
@@ -217,18 +219,22 @@
                         <div class="form-group">
                             <label>Age</label>
 
-                            <InputNumber class="form-control"
+                            <InputNumber TValue="int"
+                                         class="form-control"
                                          placeholder="Enter age"
                                          @bind-Value="employee.Age" />
                         </div>
 
+
                         <div class="form-group">
                             <label>Salary</label>
 
-                            <InputNumber class="form-control"
+                            <InputNumber TValue="decimal"
+                                         class="form-control"
                                          placeholder="Enter salary"
                                          @bind-Value="employee.Salary" />
                         </div>
+
 
                         @if (editingId == 0)
                         {
@@ -265,110 +271,115 @@
             </div>
         }
 
-        <!-- EMPLOYEE TABLE -->
-        <div class="content-card">
 
-            <div class="section-heading">
-                <div>
-                    <h5>All Employees</h5>
-                    <p>View and manage your employees.</p>
+        @if (!showForm)
+        {
+            <!-- EMPLOYEE TABLE -->
+            <div class="content-card">
+
+                <div class="section-heading">
+                    <div>
+                        <h5>All Employees</h5>
+                        <p>View and manage your employees.</p>
+                    </div>
+
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+
+                        <input class="form-control"
+                        placeholder="Search employees..."
+                        @bind="searchText"
+                        @bind:event="oninput" />
+                    </div>
                 </div>
 
-                <div class="search-box">
-                    <i class="bi bi-search"></i>
+                @if (employees == null)
+                {
+                    <div class="text-center p-5">
+                        <div class="spinner-border text-primary"></div>
+                        <p class="mt-2">Loading employees...</p>
+                    </div>
+                }
+                else if (!FilteredEmployees.Any())
+                {
+                    <div class="empty-state">
+                        <i class="bi bi-people"></i>
+                        <h5>No employees found</h5>
+                        <p>Add a new employee to get started.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
 
-                    <input class="form-control"
-                           placeholder="Search employees..."
-                           @bind="searchText"
-                           @bind:event="oninput" />
-                </div>
+                        <table class="table employee-table">
+
+                            <thead>
+                                <tr>
+                                    <th>EMPLOYEE</th>
+                                    <th>EMAIL</th>
+                                    <th>DEPARTMENT</th>
+                                    <th>AGE</th>
+                                    <th>SALARY</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var item in FilteredEmployees)
+                                {
+                                    <tr @key="item.Id">
+
+                                        <td>
+                                            <div class="employee-info">
+                                                <div class="employee-avatar">
+                                                    @(
+                                                                                            string.IsNullOrWhiteSpace(item.Name)
+                                                                                                                                ? "U"
+                                                                                                                                : item.Name.Substring(0, 1).ToUpper()
+                                                                )
+                                                            </div>
+
+                                                            <strong>@item.Name</strong>
+                                                        </div>
+                                                    </td>
+
+                                                    <td>@item.Email</td>
+
+                                                    <td>
+                                                        <span class="department-badge">
+                                                            @item.Team
+                                                        </span>
+                                                    </td>
+
+                                                    <td>@item.Age</td>
+                                                    <td>@item.Salary.ToString("N0")</td>
+
+                                                    <td>
+                                                        <button class="action-btn edit"
+                                                        @onclick="() => EditEmployee(item)"
+                                                        disabled="@IsBusy">
+                                                            <i class="bi bi-pencil"></i>
+                                                        </button>
+
+                                                        <button class="action-btn delete"
+                                                        @onclick="() => DeleteEmployee(item.Id)"
+                                                        disabled="@IsBusy">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </td>
+
+                                                </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
             </div>
 
-            @if (employees == null)
-            {
-                <div class="text-center p-5">
-                    <div class="spinner-border text-primary"></div>
-                    <p class="mt-2">Loading employees...</p>
-                </div>
-            }
-            else if (!FilteredEmployees.Any())
-            {
-                <div class="empty-state">
-                    <i class="bi bi-people"></i>
-                    <h5>No employees found</h5>
-                    <p>Add a new employee to get started.</p>
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-
-                    <table class="table employee-table">
-
-                        <thead>
-                            <tr>
-                                <th>EMPLOYEE</th>
-                                <th>EMAIL</th>
-                                <th>DEPARTMENT</th>
-                                <th>AGE</th>
-                                <th>SALARY</th>
-                                <th>ACTIONS</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach (var item in FilteredEmployees)
-                            {
-                                <tr @key="item.Id">
-
-                                    <td>
-                                        <div class="employee-info">
-                                            <div class="employee-avatar">
-                                                @(string.IsNullOrWhiteSpace(item.Name)
-                                                    ? "U"
-                                                    : item.Name.Substring(0, 1).ToUpper())
-                                            </div>
-
-                                            <strong>@item.Name</strong>
-                                        </div>
-                                    </td>
-
-                                    <td>@item.Email</td>
-
-                                    <td>
-                                        <span class="department-badge">
-                                            @item.Team
-                                        </span>
-                                    </td>
-
-                                    <td>@item.Age</td>
-                                    <td>@item.Salary.ToString("N0")</td>
-
-                                    <td>
-                                        <button class="action-btn edit"
-                                                @onclick="() => EditEmployee(item)"
-                                                disabled="@IsBusy">
-                                            <i class="bi bi-pencil"></i>
-                                        </button>
-
-                                        <button class="action-btn delete"
-                                                @onclick="() => DeleteEmployee(item.Id)"
-                                                disabled="@IsBusy">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-
-                                </tr>
-                            }
-                        </tbody>
-
-                    </table>
-
-                </div>
-            }
-        </div>
-
-
+        }
         
     </main>
 </div>

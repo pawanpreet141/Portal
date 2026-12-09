@@ -1,121 +1,420 @@
 ﻿@page "/admin-dashboard"
 @layout Employees.UI.Components.Layout.Layout
 @rendermode InteractiveServer
+@using Employees.UI.Models
 
 @using Employees.UI.Services
 
 @inject UserSession Session
 @inject NavigationManager Navigation
+@inject HttpClientWrapper Http
 
 <PageTitle>Admin Dashboard | Employee Portal</PageTitle>
 
 <div class="admin-wrapper">
 
-    <!-- TOP NAVBAR -->
-    <div class="admin-navbar">
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar @(sidebarOpen ? "sidebar-open" : "")">
 
-        <div class="admin-brand">
+        <div class="sidebar-brand">
+
             <div class="brand-icon">
                 <i class="bi bi-people-fill"></i>
             </div>
 
             <div>
                 <h4>Employee Portal</h4>
-                <span>Administration Panel</span>
+                <span>Administration</span>
             </div>
+
         </div>
 
-        <div class="admin-user">
+        <div class="sidebar-profile">
 
-            <div class="user-info">
+            <div class="profile-avatar">
+                <i class="bi bi-person-fill"></i>
+            </div>
+
+            <div class="profile-info">
                 <strong>@Session.Name</strong>
                 <span>Administrator</span>
             </div>
 
-            <div class="user-avatar">
-                <i class="bi bi-person-fill"></i>
-            </div>
+        </div>
 
-            <button class="logout-btn" @onclick="Logout">
-                <i class="bi bi-box-arrow-right"></i>
-                Logout
+        <!-- SIDEBAR MENU -->
+        <div class="sidebar-menu">
+
+            <span class="menu-heading">MAIN MENU</span>
+
+            <button class="menu-item active"
+                    @onclick="GoDashboard">
+
+                <i class="bi bi-grid-fill"></i>
+                <span>Dashboard</span>
+
+            </button>
+
+            <span class="menu-heading">MANAGEMENT</span>
+
+            <button class="menu-item"
+                    @onclick="CreateManager">
+
+                <i class="bi bi-person-plus-fill"></i>
+                <span>Create Manager</span>
+
+            </button>
+
+            <button class="menu-item"
+                    @onclick="OpenPendingLeaves">
+
+                <i class="bi bi-calendar-check-fill"></i>
+                <span>Manage Leaves</span>
+
             </button>
 
         </div>
 
-    </div>
 
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
 
-    <!-- MAIN CONTENT -->
-    <div class="admin-content">
+            <button class="menu-item logout-menu"
+                    @onclick="Logout">
 
-        <div class="welcome-section">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
 
-            <div>
-                <span class="welcome-label">ADMINISTRATION</span>
-
-                <h2>Welcome back, @Session.Name!</h2>
-
-                <p>
-                    Manage your organization, managers and employee leave requests
-                    from one centralized dashboard.
-                </p>
-            </div>
-
-            <div class="welcome-icon">
-                <i class="bi bi-speedometer2"></i>
-            </div>
+            </button>
 
         </div>
 
-
-        <!-- DASHBOARD CARDS -->
-        <div class="section-heading">
-            <h4>Dashboard Overview</h4>
-            <span>Manage your administrative activities</span>
-        </div>
+    </aside>
 
 
-        <div class="row g-4">
+    <!-- MAIN AREA -->
+    <div class="admin-main">
 
-            <!-- MANAGER MANAGEMENT -->
-            <div class="col-lg-6">
+        <!-- TOP NAVBAR -->
+        <header class="admin-navbar">
 
-                <div class="dashboard-card manager-card">
+            <div class="navbar-left">
 
-                    <div class="card-top">
+                <button class="toggle-btn"
+                        @onclick="ToggleSidebar">
 
-                        <div class="card-icon manager-icon">
-                            <i class="bi bi-people-fill"></i>
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+                <div>
+                    <h5>Admin Dashboard</h5>
+                    <span>Welcome to your administration panel</span>
+                </div>
+
+            </div>
+
+            <div class="navbar-right">
+
+                <div class="navbar-user">
+
+                    <div class="user-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+
+                    <div class="navbar-user-info">
+                        <strong>@Session.Name</strong>
+                        <span>Administrator</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="admin-content">
+
+            <!-- WELCOME SECTION -->
+            <div class="welcome-section">
+
+                <div>
+
+                    <span class="welcome-label">
+                        ADMINISTRATION
+                    </span>
+
+                    <h2>Welcome back, @Session.Name!</h2>
+
+                    <p>
+                        Manage your organization, managers and employee leave
+                        requests from one centralized dashboard.
+                    </p>
+
+                </div>
+
+                <div class="welcome-icon">
+                    <i class="bi bi-speedometer2"></i>
+                </div>
+
+            </div>
+
+
+            <!-- DASHBOARD HEADING -->
+            <!-- EMPLOYEE STATISTICS -->
+
+            <div class="section-heading">
+                <h4>Organization Statistics</h4>
+                <span>Overview of your organization's workforce</span>
+            </div>
+
+            @if (isLoading)
+            {
+                <div class="alert alert-info">
+                    Loading employee statistics...
+                </div>
+            }
+            else if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger">
+                    @errorMessage
+                </div>
+            }
+            else if (stats != null)
+            {
+                <div class="row g-4 mb-4">
+
+                    <!-- TOTAL EMPLOYEES -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="dashboard-card"
+                             style="cursor:pointer"
+                             @onclick='() => OpenPeoplePage("Employee")'>
+
+                            <div class="card-top">
+                                <div class="card-icon manager-icon">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <span class="card-tag">EMPLOYEES</span>
+                            </div>
+
+                            <h4>Total Employees</h4>
+                            <h2 class="text-primary">@stats.TotalEmployees</h2>
+                        </div>
+                    </div>
+
+                    <!-- TOTAL HR -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="dashboard-card"
+                             style="cursor:pointer"
+                             @onclick='() => OpenPeoplePage("HR")'>
+
+                            <div class="card-top">
+                                <div class="card-icon leave-icon">
+                                    <i class="bi bi-person-badge-fill"></i>
+                                </div>
+                                <span class="card-tag">HR</span>
+                            </div>
+
+                            <h4>Total HR</h4>
+                            <h2 class="text-success">@stats.TotalHR</h2>
+                        </div>
+                    </div>
+
+                    <!-- TOTAL TECHNICAL -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="dashboard-card"
+                             style="cursor:pointer"
+                             @onclick='() => OpenPeoplePage("Technical")'>
+
+                            <div class="card-top">
+                                <div class="card-icon manager-icon">
+                                    <i class="bi bi-code-slash"></i>
+                                </div>
+                                <span class="card-tag">TECHNICAL</span>
+                            </div>
+
+                            <h4>Total Technical</h4>
+                            <h2 class="text-info">@stats.TotalTechnical</h2>
+                        </div>
+                    </div>
+
+                    <!-- TOTAL MANAGERS -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="dashboard-card"
+                             style="cursor:pointer"
+                             @onclick='() => OpenPeoplePage("Manager")'>
+
+                            <div class="card-top">
+                                <div class="card-icon leave-icon">
+                                    <i class="bi bi-briefcase-fill"></i>
+                                </div>
+                                <span class="card-tag">MANAGERS</span>
+                            </div>
+
+                            <h4>Total Managers</h4>
+                            <h2 class="text-warning">@stats.TotalManagers</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+
+
+                
+                @if (selectedRole != null)
+                {
+                    <div class="dashboard-card mt-4">
+
+                        <h4>@selectedRole Details</h4>
+
+                        @if (peopleLoading)
+                        {
+                            <p>Loading...</p>
+                        }
+                        else if (people == null)
+                        {
+                            <p class="text-danger">
+                                Unable to load records.
+                            </p>
+                        }
+                        else if (people.Count == 0)
+                        {
+                            <p>No records found.</p>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var person in people)
+                                        {
+                                            <tr>
+                                                <td>@person.Name</td>
+                                                <td>@person.Email</td>
+                                                <td>@person.Role</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+
+                    </div>
+                }
+
+
+
+            }
+
+            <div class="section-heading">
+
+                <h4>Dashboard Overview</h4>
+
+                <span>
+                    Manage your administrative activities
+                </span>
+
+            </div>
+
+
+            <!-- DASHBOARD CARDS -->
+            <div class="row g-4">
+
+                <!-- MANAGER MANAGEMENT -->
+                <div class="col-lg-6">
+
+                    <div class="dashboard-card manager-card">
+
+                        <div class="card-top">
+
+                            <div class="card-icon manager-icon">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+
+                            <span class="card-tag">
+                                MANAGEMENT
+                            </span>
+
                         </div>
 
-                        <span class="card-tag">
-                            MANAGEMENT
-                        </span>
+                        <h4>Manager Management</h4>
+
+                        <p>
+                            Create new manager accounts and manage your
+                            organization's management team.
+                        </p>
+
+                        <div class="card-footer">
+
+                            <span>
+                                <i class="bi bi-person-plus-fill"></i>
+                                Create Manager Accounts
+                            </span>
+
+                            <button class="action-btn manager-btn"
+                                    @onclick="CreateManager">
+
+                                Create Manager
+                                <i class="bi bi-arrow-right"></i>
+
+                            </button>
+
+                        </div>
 
                     </div>
 
-                    <h4>Manager Management</h4>
+                </div>
 
-                    <p>
-                        Create new manager accounts and manage your
-                        organization's management team.
-                    </p>
 
-                    <div class="card-footer">
+                <!-- PENDING LEAVES -->
+                <div class="col-lg-6">
 
-                        <span>
-                            <i class="bi bi-person-plus-fill"></i>
-                            Create Manager Accounts
-                        </span>
+                    <div class="dashboard-card leave-card">
 
-                        <button class="action-btn manager-btn"
-                                @onclick="CreateManager">
+                        <div class="card-top">
 
-                            Create Manager
-                            <i class="bi bi-arrow-right"></i>
+                            <div class="card-icon leave-icon">
+                                <i class="bi bi-calendar-check-fill"></i>
+                            </div>
 
-                        </button>
+                            <span class="card-tag">
+                                LEAVE MANAGEMENT
+                            </span>
+
+                        </div>
+
+                        <h4>Pending Leave Requests</h4>
+
+                        <p>
+                            Review leave applications submitted by managers
+                            and take appropriate approval decisions.
+                        </p>
+
+                        <div class="card-footer">
+
+                            <span>
+                                <i class="bi bi-clipboard-check"></i>
+                                Review Applications
+                            </span>
+
+                            <button class="action-btn leave-btn"
+                                    @onclick="OpenPendingLeaves">
+
+                                View Requests
+                                <i class="bi bi-arrow-right"></i>
+
+                            </button>
+
+                        </div>
 
                     </div>
 
@@ -124,78 +423,36 @@
             </div>
 
 
-            <!-- PENDING LEAVES -->
-            <div class="col-lg-6">
+            <!-- QUICK INFORMATION -->
+            <div class="quick-info">
 
-                <div class="dashboard-card leave-card">
+                <div class="quick-info-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
 
-                    <div class="card-top">
+                <div>
 
-                        <div class="card-icon leave-icon">
-                            <i class="bi bi-calendar-check-fill"></i>
-                        </div>
-
-                        <span class="card-tag">
-                            LEAVE MANAGEMENT
-                        </span>
-
-                    </div>
-
-                    <h4>Pending Leave Requests</h4>
+                    <h5>Administrator Access</h5>
 
                     <p>
-                        Review leave applications submitted by managers
-                        and take appropriate approval decisions.
+                        You are logged in with administrator privileges.
+                        Use the dashboard to manage your organization's activities.
                     </p>
-
-                    <div class="card-footer">
-
-                        <span>
-                            <i class="bi bi-clipboard-check"></i>
-                            Review Applications
-                        </span>
-
-                        <button class="action-btn leave-btn"
-                                @onclick="OpenPendingLeaves">
-
-                            View Requests
-                            <i class="bi bi-arrow-right"></i>
-
-                        </button>
-
-                    </div>
 
                 </div>
 
             </div>
 
-        </div>
+        </main>
 
 
-        <!-- QUICK INFORMATION -->
-        <div class="quick-info">
+        <!-- FOOTER -->
+        <footer class="admin-footer">
 
-            <div class="quick-info-icon">
-                <i class="bi bi-shield-check"></i>
-            </div>
+            © 2026 Employee Management System. All rights reserved.
 
-            <div>
-                <h5>Administrator Access</h5>
+        </footer>
 
-                <p>
-                    You are logged in with administrator privileges.
-                    Use the dashboard to manage your organization's activities.
-                </p>
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- FOOTER -->
-    <div class="admin-footer">
-        © 2026 Employee Management System. All rights reserved.
     </div>
 
 </div>
@@ -203,7 +460,44 @@
 
 @code {
 
-    protected override void OnInitialized()
+    private bool sidebarOpen = true;
+
+
+
+    
+    private AdminDashboardModel? stats;
+
+    private bool isLoading = true;
+
+    private string errorMessage = "";
+
+    private async Task LoadDashboardStats()
+    {
+        try
+        {
+            isLoading = true;
+            errorMessage = "";
+
+            stats = await Http.GetAdminDashboard();
+
+            if (stats == null)
+            {
+                errorMessage = "Unable to load dashboard statistics.";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error loading statistics: " + ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+
+
+    protected override async Task OnInitializedAsync()
     {
         if (!Session.IsLoggedIn ||
             !string.Equals(
@@ -212,7 +506,21 @@
                 StringComparison.OrdinalIgnoreCase))
         {
             Navigation.NavigateTo("/login");
+            return;
         }
+
+        await LoadDashboardStats();
+    }
+
+
+    private void ToggleSidebar()
+    {
+        sidebarOpen = !sidebarOpen;
+    }
+
+    private void GoDashboard()
+    {
+        Navigation.NavigateTo("/admin-dashboard");
     }
 
     private void CreateManager()
@@ -231,131 +539,324 @@
         Navigation.NavigateTo("/login");
     }
 
+
+
+
+    private List<AdminDashboardPerson>? people;
+
+    private string? selectedRole;
+
+    private bool peopleLoading = false;
+
+    private async Task LoadPeople(string role)
+    {
+        selectedRole = role;
+
+        people = null;
+
+        peopleLoading = true;
+
+        try
+        {
+            people = await Http.GetAdminDashboardPeople(role);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            peopleLoading = false;
+        }
+    }
+
+    private void OpenPeoplePage(string role)
+    {
+        Navigation.NavigateTo(
+            $"/admin-people/{Uri.EscapeDataString(role)}");
+    }
+
 }
 
 
+
+    
 <style>
 
+    /* ==============================
+       MAIN LAYOUT
+    ============================== */
+
     .admin-wrapper {
-        width: 100%;
         min-height: 100vh;
-        margin: 0;
-        padding: 0;
+        display: flex;
         background: #f3f6fc;
         font-family: 'Segoe UI', sans-serif;
+    }
+
+
+    /* ==============================
+       SIDEBAR
+    ============================== */
+
+    .admin-sidebar {
+        width: 260px;
+        min-width: 260px;
+        background: #142b49;
+        color: white;
         display: flex;
         flex-direction: column;
+        min-height: 100vh;
+        transition: all .3s ease;
+        overflow: hidden;
     }
 
-    /* NAVBAR */
+        .admin-sidebar:not(.sidebar-open) {
+            width: 0;
+            min-width: 0;
+        }
 
 
-    .admin-navbar {
-        width: 100%;
-        min-height: 80px;
-        background: white;
-        padding: 15px 4%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        box-shadow: 0 2px 12px rgba(0,0,0,.05);
-    }
+    /* SIDEBAR BRAND */
 
-    .admin-brand {
+    .sidebar-brand {
+        min-height: 85px;
+        padding: 18px 20px;
         display: flex;
         align-items: center;
         gap: 12px;
+        border-bottom: 1px solid rgba(255,255,255,.1);
+        white-space: nowrap;
     }
 
     .brand-icon {
-        width: 45px;
-        height: 45px;
-        border-radius: 12px;
-        background: #eaf2ff;
-        color: #1764bb;
+        width: 43px;
+        height: 43px;
+        flex-shrink: 0;
+        border-radius: 11px;
+        background: #2476ca;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 23px;
+        font-size: 22px;
     }
 
-    .admin-brand h4 {
+    .sidebar-brand h4 {
         margin: 0;
-        color: #18345c;
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 750;
     }
 
-    .admin-brand span {
-        color: #8491a4;
+    .sidebar-brand span {
+        color: #9eafc5;
         font-size: 11px;
     }
 
-    .admin-user {
+
+    /* ==============================
+       SIDEBAR MENU
+    ============================== */
+
+    .sidebar-menu {
+        padding: 25px 13px;
+        flex: 1;
+    }
+
+    .menu-heading {
+        display: block;
+        color: #8398b4;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+        padding: 12px;
+    }
+
+    .menu-item {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: #c2cede;
+        padding: 13px 14px;
+        margin-bottom: 6px;
+        border-radius: 9px;
         display: flex;
         align-items: center;
         gap: 13px;
-    }
-
-    .user-info {
-        display: flex;
-        flex-direction: column;
-        text-align: right;
-    }
-
-        .user-info strong {
-            color: #253b5b;
-            font-size: 13px;
-        }
-
-        .user-info span {
-            color: #8491a4;
-            font-size: 11px;
-        }
-
-    .user-avatar {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        background: #e9f1ff;
-        color: #1764bb;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 21px;
-    }
-
-    .logout-btn {
-        border: 1px solid #ffd5d5;
-        background: #fff5f5;
-        color: #dc3545;
-        border-radius: 8px;
-        padding: 9px 15px;
-        font-size: 12px;
-        font-weight: 650;
-        display: flex;
-        gap: 8px;
-        align-items: center;
+        text-align: left;
+        font-size: 13px;
+        font-weight: 600;
         cursor: pointer;
         transition: .2s;
+        white-space: nowrap;
     }
 
-        .logout-btn:hover {
-            background: #dc3545;
+        .menu-item i {
+            font-size: 18px;
+            width: 22px;
+            text-align: center;
+        }
+
+        .menu-item:hover,
+        .menu-item.active {
+            background: #2474cb;
             color: white;
         }
 
 
-    /* CONTENT */
+    /* ==============================
+       SIDEBAR BOTTOM
+    ============================== */
 
+    .sidebar-bottom {
+        padding: 15px;
+        border-top: 1px solid rgba(255,255,255,.1);
+    }
+
+    .sidebar-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 5px 18px;
+    }
+
+    .profile-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #2474cb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .profile-info {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+        .profile-info strong {
+            font-size: 12px;
+            color: white;
+        }
+
+        .profile-info span {
+            color: #9eafc5;
+            font-size: 10px;
+        }
+
+    .logout-menu:hover {
+        background: #dc3545;
+    }
+
+
+    /* ==============================
+       MAIN AREA
+    ============================== */
+
+    .admin-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+
+    /* ==============================
+       NAVBAR
+    ============================== */
+
+    .admin-navbar {
+        height: 85px;
+        background: white;
+        padding: 15px 4%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 12px rgba(0,0,0,.04);
+    }
+
+    .navbar-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+        .navbar-left h5 {
+            margin: 0;
+            font-weight: 750;
+            color: #203958;
+        }
+
+        .navbar-left span {
+            color: #8995a7;
+            font-size: 11px;
+        }
+
+    .toggle-btn {
+        width: 42px;
+        height: 42px;
+        border: none;
+        border-radius: 9px;
+        background: #eaf2ff;
+        color: #2474cb;
+        font-size: 24px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .toggle-btn:hover {
+            background: #2474cb;
+            color: white;
+        }
+
+    .navbar-user {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #eaf2ff;
+        color: #2474cb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 21px;
+    }
+
+    .navbar-user-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .navbar-user-info strong {
+            font-size: 12px;
+            color: #253b5b;
+        }
+
+        .navbar-user-info span {
+            font-size: 10px;
+            color: #8995a7;
+        }
+
+
+    /* ==============================
+       MAIN CONTENT
+    ============================== */
 
     .admin-content {
-        width: 100%;
-        max-width: none;
-        margin: 0;
-        padding: 40px 4%;
+        padding: 35px 4%;
         flex: 1;
     }
+
+
+    /* WELCOME SECTION */
 
     .welcome-section {
         background: linear-gradient(115deg, #153b72, #2476ca);
@@ -393,11 +894,12 @@
     .welcome-icon {
         font-size: 90px;
         color: rgba(255,255,255,.17);
-        padding-right: 20px;
     }
 
 
-    /* SECTION */
+    /* ==============================
+       SECTION HEADING
+    ============================== */
 
     .section-heading {
         margin-bottom: 22px;
@@ -416,7 +918,9 @@
         }
 
 
-    /* DASHBOARD CARDS */
+    /* ==============================
+       DASHBOARD CARDS
+    ============================== */
 
     .dashboard-card {
         height: 100%;
@@ -504,6 +1008,9 @@
                 margin-right: 5px;
             }
 
+
+    /* ACTION BUTTONS */
+
     .action-btn {
         border: none;
         border-radius: 8px;
@@ -535,7 +1042,9 @@
         }
 
 
-    /* QUICK INFO */
+    /* ==============================
+       QUICK INFORMATION
+    ============================== */
 
     .quick-info {
         margin-top: 30px;
@@ -575,32 +1084,45 @@
     }
 
 
-    /* FOOTER */
-
+    /* ==============================
+       FOOTER
+    ============================== */
 
     .admin-footer {
-        width: 100%;
         text-align: center;
         padding: 20px;
         color: #9aa5b5;
         font-size: 11px;
         background: white;
         border-top: 1px solid #edf0f5;
-        margin-top: auto;
     }
 
 
-    /* RESPONSIVE */
+    /* ==============================
+       RESPONSIVE DESIGN
+    ============================== */
 
-    @@media (max-width: 768px) {
+    @@media(max - width: 768px)
 
-        .admin-navbar {
-            padding: 15px 4%;
+    {
+
+        .admin-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 1000;
+            height: 100vh;
         }
 
+            .admin-sidebar:not(.sidebar-open) {
+                transform: translateX(-100%);
+                width: 260px;
+                min-width: 260px;
+            }
+
         .admin-content {
-            width: 92%;
-            margin: 25px auto;
+            padding: 25px 4%;
         }
 
         .welcome-section {
@@ -614,47 +1136,28 @@
         .welcome-icon {
             font-size: 55px;
         }
-
-        .user-info {
-            display: none;
-        }
     }
 
-    @@media (max-width: 480px) {
 
-        .admin-brand h4 {
-            font-size: 14px;
-        }
+    @@media(max - width: 480px)
 
-        .admin-brand span {
-            font-size: 10px;
-        }
+    {
 
-        .brand-icon {
-            width: 38px;
-            height: 38px;
-        }
-
-        .logout-btn {
-            padding: 9px;
-            font-size: 0;
-        }
-
-            .logout-btn i {
-                font-size: 17px;
-            }
-
-        .welcome-section {
-            padding: 22px;
+        .navbar-user-info {
+            display: none;
         }
 
         .welcome-icon {
             display: none;
         }
 
+        .welcome-section {
+            padding: 22px;
+        }
+
         .card-footer {
-            align-items: stretch;
             flex-direction: column;
+            align-items: stretch;
         }
 
         .action-btn {

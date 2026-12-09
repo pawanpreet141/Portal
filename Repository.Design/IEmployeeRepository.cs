@@ -29,4 +29,9 @@ public interface IEmployeeRepository
     Task<Employee1?> GetEmployeeForLeaveAsync(int id);
 
     Task<Employee1?> GetEmployeeByLoginUserIdAsync(int loginUserId);
+
+    //9/12
+    Task<AdminDashboardStats> GetAdminDashboardStatsAsync();
+
+    Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(string role);
 }
