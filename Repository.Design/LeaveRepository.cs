@@ -37,6 +37,19 @@ namespace Employee.BusinessLogic
                 .ToListAsync();
         }
 
+        // GET HR, TECHNICAL AND MANAGER LEAVE HISTORY
+        public async Task<List<LeaveRequest>> GetMyLeavesByUserIdAsync(
+            int userId)
+        {
+            return await _context.LeaveRequests
+                .Include(x => x.Employee)
+                .Include(x => x.ApplicantUser)
+                .Include(x => x.ReviewerUser)
+                .Where(x => x.ApplicantUserId == userId)
+                .OrderByDescending(x => x.AppliedDate)
+                .ToListAsync();
+        }
+
         // GET PENDING LEAVES
         public async Task<List<LeaveRequest>> GetPendingLeavesAsync(
             string assignedToRole)
@@ -63,14 +76,6 @@ namespace Employee.BusinessLogic
                 .FirstOrDefaultAsync(x => x.Id == id);
         }
 
-        // UPDATE LEAVE
-        public async Task UpdateLeaveAsync(LeaveRequest leaveRequest)
-        {
-            _context.LeaveRequests.Update(leaveRequest);
-
-            await _context.SaveChangesAsync();
-        }
-
         // GET USER BY ID
         public async Task<User?> GetUserByIdAsync(int userId)
         {
@@ -78,26 +83,19 @@ namespace Employee.BusinessLogic
                 .FirstOrDefaultAsync(x => x.Id == userId);
         }
 
-        // GET HR, TECHNICAL AND MANAGER LEAVE HISTORY
-        public async Task<List<LeaveRequest>> GetMyLeavesByUserIdAsync(
-            int userId)
+
+        // UPDATE LEAVE
+        public Task UpdateLeaveAsync(LeaveRequest leaveRequest)
         {
-            return await _context.LeaveRequests
-                .Include(x => x.Employee)
-                .Include(x => x.ApplicantUser)
-                .Include(x => x.ReviewerUser)
-                .Where(x => x.ApplicantUserId == userId)
-                .OrderByDescending(x => x.AppliedDate)
-                .ToListAsync();
+            _context.LeaveRequests.Update(leaveRequest);
+            return Task.CompletedTask;
         }
 
-
         // UPDATE USER LEAVE BALANCE
-        public async Task UpdateUserAsync(User user)
+        public Task UpdateUserAsync(User user)
         {
             _context.Users.Update(user);
-
-            await _context.SaveChangesAsync();
+            return Task.CompletedTask;
         }
     }
 }

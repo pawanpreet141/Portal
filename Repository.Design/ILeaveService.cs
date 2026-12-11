@@ -1,5 +1,4 @@
-﻿
-using Employee.Data.Models;
+﻿using Employee.Data.Models;
 
 namespace Employee.BusinessLogic
 {
@@ -47,5 +46,9 @@ namespace Employee.BusinessLogic
             int reviewerId,
             string status,
             string? rejectionReason);
+
+        // GET CURRENT LEAVE BALANCE
+        Task<object> GetLeaveBalanceAsync(
+            int loginUserId);
     }
 }

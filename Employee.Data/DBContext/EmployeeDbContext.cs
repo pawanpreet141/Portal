@@ -62,15 +62,40 @@ namespace Employee.Data.Data
                 .HasIndex(x => x.Email)
                 .IsUnique();
 
-            //1/12
+           
             modelBuilder.Entity<User>()
     .Property(x => x.TotalLeaves)
-    .HasDefaultValue(12);
+    .HasDefaultValue(0.00m);
+
+
+            modelBuilder.Entity<User>()
+    .Property(x => x.LastLeaveCreditMonth)
+    .HasDefaultValue(0);
+
+            modelBuilder.Entity<User>()
+                .Property(x => x.LastLeaveCreditYear)
+                .HasDefaultValue(0);
+
+            modelBuilder.Entity<User>()
+    .Property(x => x.CreatedAt)
+    .HasColumnType("datetime")
+    .IsRequired();
+
+
+
+            modelBuilder.Entity<User>()
+    .Property(x => x.LastLeaveCreditDate)
+    .HasColumnType("datetime")
+    .IsRequired(false);
+
+
+
+
 
             modelBuilder.Entity<User>()
                 .Property(x => x.LeaveYear)
                 .HasDefaultValue(DateTime.Now.Year);
-            //1/12
+            
 
 
 
@@ -211,6 +236,7 @@ namespace Employee.Data.Data
                 .WithMany()
                 .HasForeignKey(x => x.ReviewedBy)
                 .OnDelete(DeleteBehavior.Restrict);
+
 
         }
     }

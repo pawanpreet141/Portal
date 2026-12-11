@@ -1,4 +1,6 @@
 ﻿using Employee.Data.Models;
+using Employee.Data.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace Employee.BusinessLogic
 {
@@ -6,16 +8,19 @@ namespace Employee.BusinessLogic
     {
         private readonly ILeaveRepository _leaveRepository;
         private readonly IEmployeeRepository _employeeRepository;
+        private readonly EmployeeDbContext _context;
 
         public LeaveService(
             ILeaveRepository leaveRepository,
-            IEmployeeRepository employeeRepository)
+            IEmployeeRepository employeeRepository,
+            EmployeeDbContext context)
         {
             _leaveRepository = leaveRepository;
             _employeeRepository = employeeRepository;
+            _context = context;
         }
 
-        // Determine who approves employee leave
+        // DETERMINE WHO APPROVES EMPLOYEE LEAVE
         private string GetApproverRole(string department)
         {
             return department.Trim().ToLower() switch
@@ -34,7 +39,7 @@ namespace Employee.BusinessLogic
             };
         }
 
-        // Employee applies for leave to HR or Technical
+        // EMPLOYEE APPLIES FOR LEAVE
         public async Task<LeaveRequest> ApplyLeaveAsync(
             int loginUserId,
             string leaveType,
@@ -55,17 +60,12 @@ namespace Employee.BusinessLogic
             string approverRole =
                 GetApproverRole(employee.Department);
 
-
             int leaveDays = CalculateWorkingDays(
-              fromDate,
-             toDate);
+                fromDate, toDate);
 
             if (leaveDays <= 0)
-            {
                 throw new Exception(
                     "Leave must include at least one working day.");
-            }
-
 
             var leaveRequest = new LeaveRequest
             {
@@ -80,14 +80,13 @@ namespace Employee.BusinessLogic
                 AppliedDate = DateTime.UtcNow,
                 LeaveDays = leaveDays,
                 LeaveYear = fromDate.Year
-
             };
 
             return await _leaveRepository.ApplyLeaveAsync(
                 leaveRequest);
         }
 
-        // HR and Technical apply for leave to Manager
+        // HR AND TECHNICAL APPLY FOR LEAVE TO MANAGER
         public async Task<LeaveRequest> ApplyLeaveForManagerAsync(
             int loginUserId,
             string leaveType,
@@ -113,16 +112,12 @@ namespace Employee.BusinessLogic
             ValidateLeaveDetails(
                 leaveType, fromDate, toDate, reason);
 
-
             int leaveDays = CalculateWorkingDays(
-             fromDate,
-              toDate);
+                fromDate, toDate);
 
             if (leaveDays <= 0)
-            {
                 throw new Exception(
                     "Leave must include at least one working day.");
-            }
 
             var leaveRequest = new LeaveRequest
             {
@@ -135,7 +130,6 @@ namespace Employee.BusinessLogic
                 AssignedToRole = "Manager",
                 Status = "Pending",
                 AppliedDate = DateTime.UtcNow,
-
                 LeaveDays = leaveDays,
                 LeaveYear = fromDate.Year
             };
@@ -144,7 +138,7 @@ namespace Employee.BusinessLogic
                 leaveRequest);
         }
 
-        // NEW: Manager applies for leave to Admin
+        // MANAGER APPLIES FOR LEAVE TO ADMIN
         public async Task<LeaveRequest> ApplyLeaveForAdminAsync(
             int loginUserId,
             string leaveType,
@@ -159,8 +153,7 @@ namespace Employee.BusinessLogic
                 throw new Exception("User account not found");
 
             if (!string.Equals(
-                user.Role,
-                "Manager",
+                user.Role, "Manager",
                 StringComparison.OrdinalIgnoreCase))
             {
                 throw new UnauthorizedAccessException(
@@ -171,14 +164,11 @@ namespace Employee.BusinessLogic
                 leaveType, fromDate, toDate, reason);
 
             int leaveDays = CalculateWorkingDays(
-    fromDate,
-    toDate);
+                fromDate, toDate);
 
             if (leaveDays <= 0)
-            {
                 throw new Exception(
                     "Leave must include at least one working day.");
-            }
 
             var leaveRequest = new LeaveRequest
             {
@@ -191,7 +181,6 @@ namespace Employee.BusinessLogic
                 AssignedToRole = "Admin",
                 Status = "Pending",
                 AppliedDate = DateTime.UtcNow,
-
                 LeaveDays = leaveDays,
                 LeaveYear = fromDate.Year
             };
@@ -200,7 +189,7 @@ namespace Employee.BusinessLogic
                 leaveRequest);
         }
 
-        // Common leave validation
+        // COMMON LEAVE VALIDATION
         private void ValidateLeaveDetails(
             string leaveType,
             DateTime fromDate,
@@ -224,7 +213,7 @@ namespace Employee.BusinessLogic
                     "Leave reason is required");
         }
 
-        // CALCULATE WORKING DAYS (MONDAY TO FRIDAY) 1/12
+        // CALCULATE WORKING DAYS (MONDAY TO FRIDAY)
         private int CalculateWorkingDays(
             DateTime fromDate,
             DateTime toDate)
@@ -245,7 +234,7 @@ namespace Employee.BusinessLogic
             return workingDays;
         }
 
-        // View own leave history
+        // VIEW OWN LEAVE HISTORY
         public async Task<List<LeaveRequest>> GetMyLeavesAsync(
             int loginUserId)
         {
@@ -276,7 +265,7 @@ namespace Employee.BusinessLogic
             throw new Exception("User profile not found.");
         }
 
-        // HR, Technical, Manager and Admin view pending requests
+        // GET PENDING LEAVES
         public async Task<List<LeaveRequest>> GetPendingLeavesAsync(
             string approverRole)
         {
@@ -287,8 +276,7 @@ namespace Employee.BusinessLogic
                 approverRole);
         }
 
-        // Approver approves or rejects leave
-
+        // APPROVE OR REJECT LEAVE
         public async Task<bool> ReviewLeaveAsync(
             int leaveId,
             string approverRole,
@@ -312,115 +300,149 @@ namespace Employee.BusinessLogic
                     "Invalid reviewer account");
             }
 
-            if (!string.Equals(status, "Approved",
-                    StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(status, "Rejected",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                throw new Exception("Invalid leave status");
-            }
+            bool isApproved = string.Equals(
+                status, "Approved",
+                StringComparison.OrdinalIgnoreCase);
 
-            if (string.Equals(status, "Rejected",
-                    StringComparison.OrdinalIgnoreCase) &&
+            bool isRejected = string.Equals(
+                status, "Rejected",
+                StringComparison.OrdinalIgnoreCase);
+
+            if (!isApproved && !isRejected)
+                throw new Exception("Invalid leave status");
+
+            if (isRejected &&
                 string.IsNullOrWhiteSpace(rejectionReason))
             {
-                throw new Exception("Rejection reason is required");
-            }
-
-            var leave =
-                await _leaveRepository.GetLeaveByIdAsync(leaveId);
-
-            if (leave == null)
-                throw new Exception("Leave request not found");
-
-            // CHECK APPROVER
-            if (!string.Equals(
-                leave.AssignedToRole,
-                approverRole,
-                StringComparison.OrdinalIgnoreCase))
-            {
-                throw new UnauthorizedAccessException(
-                    "You are not authorized to review this leave");
-            }
-
-            // CHECK PENDING STATUS
-            if (!string.Equals(
-                leave.Status,
-                "Pending",
-                StringComparison.OrdinalIgnoreCase))
-            {
                 throw new Exception(
-                    "This leave has already been reviewed.");
+                    "Rejection reason is required");
             }
 
-            // DEDUCT BALANCE ONLY WHEN APPROVED
-            if (string.Equals(status, "Approved",
-                    StringComparison.OrdinalIgnoreCase))
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync();
+
+            try
             {
-                User? applicantUser = null;
+                var leave =
+                    await _leaveRepository.GetLeaveByIdAsync(leaveId);
 
-                if (leave.EmployeeId.HasValue)
+                if (leave == null)
+                    throw new Exception("Leave request not found");
+
+                // CHECK APPROVER ROLE
+                if (!string.Equals(
+                    leave.AssignedToRole,
+                    approverRole,
+                    StringComparison.OrdinalIgnoreCase))
                 {
-                    var employee = await _employeeRepository
-                        .GetEmployeeForLeaveAsync(leave.EmployeeId.Value);
-
-                    if (employee == null || !employee.UserId.HasValue)
-                        throw new Exception(
-                            "Employee login account not found.");
-
-                    applicantUser = await _leaveRepository
-                        .GetUserByIdAsync(employee.UserId.Value);
-                }
-                else if (leave.ApplicantUserId.HasValue)
-                {
-                    applicantUser = await _leaveRepository
-                        .GetUserByIdAsync(leave.ApplicantUserId.Value);
+                    throw new UnauthorizedAccessException(
+                        "You are not authorized to review this leave");
                 }
 
-                if (applicantUser == null)
-                    throw new Exception("Applicant account not found.");
-
-                // CHECK LEAVE YEAR
-                if (applicantUser.LeaveYear != leave.LeaveYear)
-                {
-                    applicantUser.LeaveYear = leave.LeaveYear;
-                    applicantUser.TotalLeaves = 12;
-                }
-
-                int beforeLeave = applicantUser.TotalLeaves;
-
-                if (leave.LeaveDays > beforeLeave)
+                // PREVENT DUPLICATE APPROVAL
+                if (!string.Equals(
+                    leave.Status,
+                    "Pending",
+                    StringComparison.OrdinalIgnoreCase))
                 {
                     throw new Exception(
-                        $"Insufficient leave balance. Available leaves: {beforeLeave}");
+                        "This leave has already been reviewed.");
                 }
 
-                int afterLeave = beforeLeave - leave.LeaveDays;
+                // DEDUCT LEAVE ONLY AFTER APPROVAL
+                if (isApproved)
+                {
+                    User? applicantUser = null;
 
-                applicantUser.TotalLeaves = afterLeave;
+                    if (leave.EmployeeId.HasValue)
+                    {
+                        var employee =
+                            await _employeeRepository
+                                .GetEmployeeForLeaveAsync(
+                                    leave.EmployeeId.Value);
 
-                leave.BeforeLeave = beforeLeave;
-                leave.AfterLeave = afterLeave;
+                        if (employee == null ||
+                            !employee.LoginUserId.HasValue)
+                        {
+                            throw new Exception(
+                                "Employee login account not found.");
+                        }
 
-                await _leaveRepository.UpdateUserAsync(applicantUser);
-            }
+                        applicantUser =
+                            await _leaveRepository.GetUserByIdAsync(
+                                employee.LoginUserId.Value);
+                    }
+                    else if (leave.ApplicantUserId.HasValue)
+                    {
+                        applicantUser =
+                            await _leaveRepository.GetUserByIdAsync(
+                                leave.ApplicantUserId.Value);
+                    }
 
-            // UPDATE LEAVE STATUS
-            leave.Status = status;
-            leave.ReviewedBy = reviewerId;
-            leave.ReviewedDate = DateTime.UtcNow;
-            leave.ReviewedRole = approverRole;
+                    if (applicantUser == null)
+                        throw new Exception(
+                            "Applicant account not found.");
 
-            leave.RejectionReason =
-                string.Equals(status, "Rejected",
-                    StringComparison.OrdinalIgnoreCase)
+                    // CHECK LEAVE YEAR
+                    if (applicantUser.LeaveYear != leave.LeaveYear)
+                    {
+                        throw new InvalidOperationException(
+                            "Leave request year does not match leave balance year.");
+                    }
+
+                    decimal beforeLeave =
+                        applicantUser.TotalLeaves;
+
+                    decimal requestedDays =
+                        leave.LeaveDays;
+
+                    if (requestedDays > beforeLeave)
+                    {
+                        throw new Exception(
+                            $"Insufficient leave balance. Available leaves: {beforeLeave}");
+                    }
+
+                    decimal afterLeave =
+                        beforeLeave - requestedDays;
+
+                    applicantUser.TotalLeaves = afterLeave;
+
+                    leave.BeforeLeave = beforeLeave;
+                    leave.AfterLeave = afterLeave;
+
+                    await _leaveRepository.UpdateUserAsync(
+                        applicantUser);
+                }
+
+                // UPDATE LEAVE STATUS
+                leave.Status = isApproved
+                    ? "Approved"
+                    : "Rejected";
+
+                leave.ReviewedBy = reviewerId;
+                leave.ReviewedDate = DateTime.UtcNow;
+                leave.ReviewedRole = approverRole;
+
+                leave.RejectionReason = isRejected
                     ? rejectionReason
                     : null;
 
-            await _leaveRepository.UpdateLeaveAsync(leave);
+                await _leaveRepository.UpdateLeaveAsync(leave);
 
-            return true;
+                // SAVE BOTH USER BALANCE AND LEAVE STATUS TO MYSQL
+                await _context.SaveChangesAsync();
 
+
+                // COMMIT TRANSACTION
+                await transaction.CommitAsync();
+
+                return true;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         // VALIDATE APPROVER ROLES
@@ -428,14 +450,29 @@ namespace Employee.BusinessLogic
         {
             return new[]
             {
-        "HR",
-        "Technical",
-        "Manager",
-        "Admin"
-    }.Contains(
+                "HR",
+                "Technical",
+                "Manager",
+                "Admin"
+            }.Contains(
                 role,
                 StringComparer.OrdinalIgnoreCase);
         }
 
+
+        public async Task<object> GetLeaveBalanceAsync(int loginUserId)
+        {
+            var user = await _leaveRepository.GetUserByIdAsync(loginUserId);
+
+            if (user == null)
+                throw new Exception("User account not found.");
+
+            return new
+            {
+                TotalLeaves = user.TotalLeaves,
+                LeaveYear = user.LeaveYear
+            };
+        }
     }
 }
+

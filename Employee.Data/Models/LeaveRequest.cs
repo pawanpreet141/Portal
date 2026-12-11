@@ -51,9 +51,9 @@ namespace Employee.Data.Models
         // ANNUAL LEAVE BALANCE DETAILS
         public int LeaveDays { get; set; }
 
-        public int BeforeLeave { get; set; }
+        public decimal BeforeLeave { get; set; }
 
-        public int AfterLeave { get; set; }
+        public decimal AfterLeave { get; set; }
 
         public int LeaveYear { get; set; }
 

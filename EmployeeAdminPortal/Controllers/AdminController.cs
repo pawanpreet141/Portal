@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Employee.BusinessLogic;
 
 namespace Employee.API.Controllers
@@ -8,10 +10,17 @@ namespace Employee.API.Controllers
     public class AdminController : ControllerBase
     {
         private readonly IEmployeeService _employeeService;
+        private readonly LeaveAccrualService _leaveAccrualService;
+        private readonly IWebHostEnvironment _environment;
 
-        public AdminController(IEmployeeService employeeService)
+        public AdminController(
+            IEmployeeService employeeService,
+            LeaveAccrualService leaveAccrualService,
+            IWebHostEnvironment environment)
         {
             _employeeService = employeeService;
+            _leaveAccrualService = leaveAccrualService;
+            _environment = environment;
         }
 
         [HttpGet("dashboard-stats")]
@@ -22,9 +31,6 @@ namespace Employee.API.Controllers
 
             return Ok(result);
         }
-
-
-
 
         [HttpGet("dashboard-people")]
         public async Task<IActionResult> GetDashboardPeople(
@@ -43,6 +49,30 @@ namespace Employee.API.Controllers
             }
         }
 
+        // TEMPORARY MONTHLY LEAVE TEST API
+        [Authorize(Roles = "Admin")]
+        [HttpPost("test-monthly-leave-credit")]
+        public async Task<IActionResult> TestMonthlyLeaveCredit()
+        {
+            if (!_environment.IsDevelopment())
+                return NotFound();
+
+            try
+            {
+                await _leaveAccrualService.CreditMonthlyLeavesAsync();
+
+                return Ok(new
+                {
+                    message = "Monthly leave credit executed successfully."
+                });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
+            }
+        }
     }
 }
-

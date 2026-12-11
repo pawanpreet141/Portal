@@ -20,13 +20,26 @@
 
         public int? ManagerId { get; set; }
 
-        public int TotalLeaves { get; set; } = 12;
+        // Monthly leave balance
+        public decimal TotalLeaves { get; set; } = 0m;
 
-        public int LeaveYear { get; set; } = DateTime.Now.Year;
+        public int LeaveYear { get; set; } = DateTime.UtcNow.Year;
+
+        // Account joining date
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+        // Monthly leave credit tracking
+        public int LastLeaveCreditMonth { get; set; } = 0;
+
+        public int LastLeaveCreditYear { get; set; } = 0;
+
+
+        // Stores the last month for which leave was credited
+        public DateTime? LastLeaveCreditDate { get; set; }
+
 
         public ICollection<Employee1> Employees { get; set; }
             = new List<Employee1>();
     }
 }
-
 

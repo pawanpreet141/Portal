@@ -16,6 +16,8 @@ using Serilog;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
+using Hangfire;
+using Hangfire.MySql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -134,6 +136,45 @@ builder.Services.AddDbContext<EmployeeDbContext>(
 
 
 
+// HANGFIRE MYSQL CONFIGURATION
+
+builder.Services.AddHangfire(configuration =>
+{
+    configuration
+        .SetDataCompatibilityLevel(
+            CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UseStorage(
+            new MySqlStorage(
+                connectionString,
+                new MySqlStorageOptions
+                {
+                    TablesPrefix = "Hangfire",
+                    QueuePollInterval = TimeSpan.FromSeconds(15),
+                    JobExpirationCheckInterval =
+                        TimeSpan.FromHours(1)
+                }));
+});
+
+// START HANGFIRE SERVER
+
+builder.Services.AddHangfireServer();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 builder.Services.AddScoped<
     IEmployeeRepository,
     EmployeeRepository>();
@@ -204,8 +245,31 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddScoped<ILeaveRepository, LeaveRepository>();
 builder.Services.AddScoped<ILeaveService, LeaveService>();
 
+builder.Services.AddScoped<LeaveAccrualService>();
+
+
+
 
 var app = builder.Build();
+
+// Hangfire Dashboard
+app.UseHangfireDashboard("/hangfire");
+
+// Register monthly recurring job cron
+var recurringJobManager =
+    app.Services.GetRequiredService<IRecurringJobManager>();
+
+recurringJobManager.AddOrUpdate<LeaveAccrualService>(
+    "monthly-leave-credit",
+    service => service.CreditMonthlyLeavesAsync(),
+    "0 0 1 * *",
+    new RecurringJobOptions
+    {
+        TimeZone = TimeZoneInfo.FindSystemTimeZoneById(
+            "India Standard Time")
+    });
+
+
 
 
 
@@ -235,7 +299,7 @@ static async Task WriteHealthResponse(
 app.UseSerilogRequestLogging();
 
 
-//8/12
+
 // API Liveness Check
 app.MapGet("/health/live", async (
     HealthCheckService healthService) =>
@@ -294,7 +358,7 @@ app.MapGet("/health/ready", async (
 .WithSummary("Check whether the API and MySQL database are ready")
 .Produces(200)
 .Produces(503);
-//8/12
+
 
 
 ////sqlite
