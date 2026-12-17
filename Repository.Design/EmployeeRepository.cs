@@ -147,6 +147,34 @@ namespace Employee.BusinessLogic
 
 
 
+        //public async Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(
+        //    string role)
+        //{
+        //    if (string.Equals(
+        //        role, "Employee", StringComparison.OrdinalIgnoreCase))
+        //    {
+        //        return await _context.Employees
+        //            .Select(e => new AdminDashboardPerson
+        //            {
+        //                Name = e.Name,
+        //                Email = e.Email,
+        //                Role = "Employee"
+        //            })
+        //            .ToListAsync();
+        //    }
+
+        //    return await _context.Users
+        //        .Where(u => u.Role.ToLower() == role.ToLower())
+        //        .Select(u => new AdminDashboardPerson
+        //        {
+        //            Name = u.Name,
+        //            Email = u.Email,
+        //            Role = u.Role
+        //        })
+        //        .ToListAsync();
+        //}
+
+
         public async Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(
             string role)
         {
@@ -154,25 +182,34 @@ namespace Employee.BusinessLogic
                 role, "Employee", StringComparison.OrdinalIgnoreCase))
             {
                 return await _context.Employees
+                    .AsNoTracking()
+                    .OrderBy(e => e.Name)
                     .Select(e => new AdminDashboardPerson
                     {
                         Name = e.Name,
                         Email = e.Email,
-                        Role = "Employee"
+                        Role = "Employee",
+                        Department = !string.IsNullOrEmpty(e.Team)
+                            ? e.Team
+                            : e.Department
                     })
                     .ToListAsync();
             }
 
             return await _context.Users
+                .AsNoTracking()
                 .Where(u => u.Role.ToLower() == role.ToLower())
+                .OrderBy(u => u.Name)
                 .Select(u => new AdminDashboardPerson
                 {
                     Name = u.Name,
                     Email = u.Email,
-                    Role = u.Role
+                    Role = u.Role,
+                    Department = u.Department ?? u.Team
                 })
                 .ToListAsync();
         }
+
 
 
     }

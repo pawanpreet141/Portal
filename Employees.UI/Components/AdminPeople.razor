@@ -13,6 +13,7 @@
 <div class="people-page">
 
     <!-- HEADER -->
+
     <div class="people-header">
 
         <div class="header-left">
@@ -22,27 +23,38 @@
             </button>
 
             <div>
-                <span class="header-label">ADMINISTRATION / PEOPLE</span>
+                <span class="header-label">
+                    ADMINISTRATION / PEOPLE
+                </span>
+
                 <h2>@Role Management</h2>
-                <p>View and manage your organization's @Role records.</p>
+
+                <p>
+                    View and manage your organization's
+                    @Role records.
+                </p>
             </div>
 
         </div>
 
         <div class="header-right">
+
             <div class="admin-avatar">
                 <i class="bi bi-person-fill"></i>
             </div>
+
             <div>
                 <strong>Administrator</strong>
                 <span>Management Panel</span>
             </div>
+
         </div>
 
     </div>
 
 
-    <!-- SUMMARY -->
+    <!-- SUMMARY CARD -->
+
     <div class="people-summary">
 
         <div class="summary-icon @GetRoleClass()">
@@ -50,20 +62,15 @@
         </div>
 
         <div class="summary-details">
+
             <span>TOTAL @Role.ToUpperInvariant()</span>
 
             <h2>
-                @if (isLoading)
-                {
-                    <span>...</span>
-                }
-                else
-                {
-                    @people.Count
-                }
+                @(isLoading ? "..." : people.Count)
             </h2>
 
             <small>Registered records</small>
+
         </div>
 
         <div class="summary-decoration">
@@ -73,14 +80,18 @@
     </div>
 
 
-    <!-- LIST SECTION -->
+    <!-- EMPLOYEE LIST CARD -->
+
     <div class="people-card">
 
         <div class="people-card-header">
 
             <div>
                 <h4>@Role List</h4>
-                <p>View all registered @Role records</p>
+
+                <p>
+                    View all registered @Role records
+                </p>
             </div>
 
             <button class="refresh-btn"
@@ -95,39 +106,91 @@
         </div>
 
 
-        <!-- SEARCH -->
+        <!-- SEARCH AND FILTER -->
+
         <div class="people-toolbar">
 
-            <div class="search-box">
+            <div class="toolbar-filters">
 
-                <i class="bi bi-search"></i>
+                <div class="search-box">
 
-                <input type="text"
-                       placeholder="Search by name or email..."
-                       @bind="searchText"
-                       @bind:event="oninput" />
+                    <i class="bi bi-search"></i>
 
-                @if (!string.IsNullOrWhiteSpace(searchText))
+                    <input type="text"
+                           placeholder="Search by name or email..."
+                           @bind="searchText"
+                           @bind:event="oninput" />
+
+                    @if (!string.IsNullOrWhiteSpace(searchText))
+                    {
+                        <button class="clear-search"
+                                @onclick="ClearSearch">
+
+                            <i class="bi bi-x-circle"></i>
+
+                        </button>
+                    }
+
+                </div>
+
+
+                <!-- DEPARTMENT FILTER -->
+
+                @if (Role.Equals(
+                    "Employee",
+                    StringComparison.OrdinalIgnoreCase))
                 {
-                    <button class="clear-search"
-                            @onclick="ClearSearch"
-                            title="Clear search">
+                    <select class="department-filter"
+                            @bind="selectedDepartment">
 
-                        <i class="bi bi-x-circle"></i>
+                        <option value="All">
+                            All Departments
+                        </option>
 
-                    </button>
+                        <option value="Designer">
+                            Designer
+                        </option>
+
+                        <option value="Development">
+                            Development
+                        </option>
+
+                        <option value="Sales">
+                            Sales
+                        </option>
+
+                        <option value="SEO">
+                            SEO
+                        </option>
+
+                        <option value="DevOps">
+                            DevOps
+                        </option>
+
+                        <option value="System Engineer">
+                            System Engineer
+                        </option>
+
+                    </select>
                 }
 
             </div>
 
+
             <div class="record-count">
+
                 <i class="bi bi-person-lines-fill"></i>
 
-                Showing @FilteredPeople.Count of @people.Count records
+                Showing @FilteredPeople.Count
+                of @people.Count records
+
             </div>
 
         </div>
-        
+
+
+    
+        <!-- LOADING -->
         @if (isLoading)
         {
             <div class="people-state">
@@ -160,7 +223,7 @@
                 </div>
 
                 <h5>No @Role records found</h5>
-                <p>There are currently no registered records in this category.</p>
+                <p>There are currently no registered records.</p>
             </div>
         }
         else if (FilteredPeople.Count == 0)
@@ -171,10 +234,10 @@
                 </div>
 
                 <h5>No matching records</h5>
-                <p>Try searching with another name or email.</p>
+                <p>Try another name, email or department.</p>
 
-                <button class="retry-btn" @onclick="ClearSearch">
-                    Clear Search
+                <button class="retry-btn" @onclick="ClearFilters">
+                    Clear Filters
                 </button>
             </div>
         }
@@ -186,13 +249,15 @@
                         <tr>
                             <th>EMPLOYEE</th>
                             <th>EMAIL ADDRESS</th>
+                            <th>DEPARTMENT</th>
                             <th>ROLE</th>
                             <th>STATUS</th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        @foreach (var person in FilteredPeople)
+                       @*  @foreach (var person in FilteredPeople) *@
+                        @foreach (var person in PaginatedPeople)
                         {
                             <tr>
                                 <td>
@@ -203,7 +268,6 @@
 
                                         <div class="employee-details">
                                             <strong>@person.Name</strong>
-                                           @*  <span>Employee Record</span> *@
                                         </div>
                                     </div>
                                 </td>
@@ -213,6 +277,14 @@
                                         <i class="bi bi-envelope"></i>
                                         @person.Email
                                     </div>
+                                </td>
+
+                                <td>
+                                    <span class="department-badge">
+                                        @(string.IsNullOrWhiteSpace(person.Department)
+                                            ? "Not Assigned"
+                                            : NormalizeDepartment(person.Department))
+                                    </span>
                                 </td>
 
                                 <td>
@@ -232,31 +304,38 @@
                     </tbody>
                 </table>
             </div>
+
+
+            <!-- PAGINATION -->
+            @if (TotalPages > 1)
+            {
+                <div class="pagination-container">
+
+                    <button class="pagination-btn"
+                            disabled="@(currentPage == 1)"
+                            @onclick="PreviousPage">
+                        Previous
+                    </button>
+
+                    <span class="pagination-info">
+                        Page @currentPage of @TotalPages
+                    </span>
+
+                    <button class="pagination-btn"
+                            disabled="@(currentPage >= TotalPages)"
+                            @onclick="NextPage">
+                        Next
+                    </button>
+
+                </div>
+            }
         }
 
-        <!-- FOOTER -->
-        @if (!isLoading &&
-             string.IsNullOrEmpty(errorMessage) &&
-             people.Count > 0 &&
-             FilteredPeople.Count > 0)
-        {
-            <div class="table-footer">
-
-                <span>
-                    Total records: <strong>@people.Count</strong>
-                </span>
-
-                <span>
-                    Displaying: <strong>@FilteredPeople.Count</strong>
-                </span>
-
-            </div>
-        }
-
-    </div>
 
 
-    <!-- BOTTOM INFORMATION -->
+    
+    <!-- ADMINISTRATOR INFORMATION -->
+
     <div class="people-information">
 
         <div class="information-icon">
@@ -265,12 +344,16 @@
 
         <div>
             <strong>Administrator Access</strong>
+
             <p>
-                You are viewing @Role records with administrator privileges.
+                You are viewing @Role records
+                with administrator privileges.
             </p>
         </div>
 
     </div>
+
+</div>
 
 </div>
 
@@ -280,6 +363,7 @@
     [Parameter]
     public string Role { get; set; } = string.Empty;
 
+
     private List<AdminDashboardPerson> people = new();
 
     private bool isLoading = true;
@@ -288,18 +372,77 @@
 
     private string searchText = "";
 
+    private string selectedDepartment = "All";
 
+
+    // DEPARTMENT LIST
+
+    private readonly List<string> departments = new()
+    {
+        "Designer",
+        "Development",
+        "Sales",
+        "SEO",
+        "DevOps",
+        "System Engineer"
+    };
+
+
+    // SEARCH AND DEPARTMENT FILTER
+    
     private List<AdminDashboardPerson> FilteredPeople =>
         people.Where(person =>
-            (person.Name ?? "").Contains(
-                searchText,
-                StringComparison.OrdinalIgnoreCase)
-            ||
-            (person.Email ?? "").Contains(
-                searchText,
-                StringComparison.OrdinalIgnoreCase)
+
+            (
+                string.IsNullOrWhiteSpace(searchText) ||
+
+                (person.Name ?? "").Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase) ||
+
+                (person.Email ?? "").Contains(
+                    searchText,
+                    StringComparison.OrdinalIgnoreCase)
+            )
+
+            &&
+
+            (
+                selectedDepartment == "All" ||
+
+                string.Equals(
+                    NormalizeDepartment(person.Department),
+                    selectedDepartment,
+                    StringComparison.OrdinalIgnoreCase)
+            )
+
         ).ToList();
 
+
+        
+    private string NormalizeDepartment(string? department)
+    {
+        return department?.Trim().ToLowerInvariant() switch
+        {
+            "designing" => "Designer",
+            "designers" => "Designer",
+            "designer" => "Designer",
+
+            "development" => "Development",
+            "sales" => "Sales",
+            "seo" => "SEO",
+
+            "devops" => "DevOps",
+            "system engineer" => "System Engineer",
+
+            _ => department?.Trim() ?? ""
+        };
+    }
+
+
+
+
+    // PAGE INITIALIZATION
 
     protected override async Task OnParametersSetAsync()
     {
@@ -308,11 +451,13 @@
             "Employee",
             "HR",
             "Technical",
+            //"Devops",
             "Manager"
         };
 
         if (!allowedRoles.Contains(
-            Role, StringComparer.OrdinalIgnoreCase))
+            Role,
+            StringComparer.OrdinalIgnoreCase))
         {
             errorMessage = "Invalid role.";
             isLoading = false;
@@ -323,15 +468,20 @@
     }
 
 
+    // LOAD PEOPLE FROM API
+
     private async Task LoadPeople()
     {
         isLoading = true;
+
         errorMessage = "";
+
         people.Clear();
 
         try
         {
-            var result = await Http.GetAdminDashboardPeople(Role);
+            var result =
+                await Http.GetAdminDashboardPeople(Role);
 
             if (result == null)
             {
@@ -353,18 +503,39 @@
     }
 
 
+    // REFRESH
+
     private async Task RefreshPeople()
     {
         searchText = "";
+
+        selectedDepartment = "All";
+
         await LoadPeople();
     }
+
+
+    // CLEAR SEARCH
 
 
     private void ClearSearch()
     {
         searchText = "";
+        currentPage = 1;
     }
 
+
+    // CLEAR FILTERS
+
+    private void ClearFilters()
+    {
+        searchText = "";
+        selectedDepartment = "All";
+        currentPage = 1;
+    }
+
+
+    // BACK BUTTON
 
     private void GoBack()
     {
@@ -372,16 +543,24 @@
     }
 
 
+    // EMPLOYEE INITIALS
+
     private string GetInitials(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
             return "NA";
 
         var parts = name.Trim()
-            .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            .Split(
+                ' ',
+                StringSplitOptions.RemoveEmptyEntries);
 
         if (parts.Length == 1)
-            return parts[0].Substring(0, 1).ToUpperInvariant();
+        {
+            return parts[0]
+                .Substring(0, 1)
+                .ToUpperInvariant();
+        }
 
         return (
             parts[0].Substring(0, 1) +
@@ -390,41 +569,83 @@
     }
 
 
+    // ROLE COLORS
+
     private string GetRoleClass()
     {
         return Role.ToLowerInvariant() switch
         {
             "employee" => "employee-theme",
+
             "hr" => "hr-theme",
+
             "technical" => "technical-theme",
+
             "manager" => "manager-theme",
+
             _ => "employee-theme"
         };
     }
 
+
+    // ROLE ICONS
 
     private string GetRoleIcon()
     {
         return Role.ToLowerInvariant() switch
         {
             "employee" => "bi bi-people-fill",
+
             "hr" => "bi bi-person-badge-fill",
+
             "technical" => "bi bi-code-slash",
+
             "manager" => "bi bi-briefcase-fill",
+
             _ => "bi bi-people-fill"
         };
     }
 
+
+    // PAGINATION
+
+    private int currentPage = 1;
+
+    private int pageSize = 10;
+
+    private int TotalPages =>
+        (int)Math.Ceiling(
+            FilteredPeople.Count / (double)pageSize);
+
+    private List<AdminDashboardPerson> PaginatedPeople =>
+        FilteredPeople
+            .Skip((currentPage - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+
+
+
+
+    private void PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+        {
+            currentPage++;
+        }
+    }
 }
 
-
-
-            
 <style>
 
-    /* =========================
-           MAIN PAGE
-        ========================= */
+    /* MAIN PAGE */
 
     .people-page {
         min-height: 100vh;
@@ -434,9 +655,7 @@
     }
 
 
-    /* =========================
-           HEADER
-        ========================= */
+    /* HEADER */
 
     .people-header {
         display: flex;
@@ -461,8 +680,8 @@
         background: white;
         color: #2474cb;
         font-size: 21px;
-        box-shadow: 0 3px 12px rgba(0,0,0,.05);
         cursor: pointer;
+        box-shadow: 0 3px 12px rgba(0,0,0,.05);
         transition: .2s;
     }
 
@@ -530,9 +749,7 @@
     }
 
 
-    /* =========================
-           SUMMARY CARD
-        ========================= */
+    /* SUMMARY */
 
     .people-summary {
         position: relative;
@@ -610,9 +827,7 @@
     }
 
 
-    /* =========================
-           MAIN LIST CARD
-        ========================= */
+    /* MAIN CARD */
 
     .people-card {
         background: white;
@@ -646,7 +861,7 @@
         }
 
 
-    /* REFRESH BUTTON */
+    /* REFRESH */
 
     .refresh-btn {
         background: #eaf2ff;
@@ -671,9 +886,7 @@
         }
 
 
-    /* =========================
-           SEARCH TOOLBAR
-        ========================= */
+    /* TOOLBAR */
 
     .people-toolbar {
         padding: 20px 28px;
@@ -684,6 +897,13 @@
         gap: 15px;
         background: #fcfdff;
         border-bottom: 1px solid #edf0f5;
+    }
+
+    .toolbar-filters {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
     }
 
     .search-box {
@@ -723,6 +943,23 @@
         cursor: pointer;
     }
 
+    .department-filter {
+        height: 43px;
+        min-width: 190px;
+        padding: 0 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: white;
+        color: #203958;
+        font-size: 12px;
+        outline: none;
+        cursor: pointer;
+    }
+
+        .department-filter:focus {
+            border-color: #2474cb;
+        }
+
     .record-count {
         color: #8995a7;
         font-size: 11px;
@@ -734,14 +971,12 @@
         }
 
 
-    /* =========================
-           EMPLOYEE TABLE
-        ========================= */
+    /* TABLE */
 
     .people-table {
         width: 100%;
         border-collapse: collapse;
-        min-width: 650px;
+        min-width: 850px;
     }
 
         .people-table thead {
@@ -755,6 +990,7 @@
             font-weight: 800;
             letter-spacing: .8px;
             border-bottom: 1px solid #edf0f5;
+            white-space: nowrap;
         }
 
         .people-table td {
@@ -772,9 +1008,6 @@
             .people-table tbody tr:hover {
                 background: #f8faff;
             }
-
-
-    /* EMPLOYEE PROFILE */
 
     .employee-cell {
         display: flex;
@@ -802,14 +1035,6 @@
         font-size: 12px;
     }
 
-    .employee-details span {
-        color: #a0aaba;
-        font-size: 10px;
-    }
-
-
-    /* EMAIL */
-
     .email-cell {
         display: flex;
         align-items: center;
@@ -822,7 +1047,7 @@
         }
 
 
-    /* ROLE BADGES */
+    /* BADGES */
 
     .role-badge {
         display: inline-block;
@@ -830,6 +1055,17 @@
         border-radius: 20px;
         font-size: 10px;
         font-weight: 750;
+    }
+
+    .department-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        background: #edf3ff;
+        color: #2474cb;
+        font-size: 10px;
+        font-weight: 750;
+        white-space: nowrap;
     }
 
 
@@ -852,9 +1088,7 @@
     }
 
 
-    /* =========================
-           LOADING AND EMPTY STATES
-        ========================= */
+    /* STATES */
 
     .people-state {
         padding: 65px 20px;
@@ -927,9 +1161,7 @@
         }
 
 
-    /* =========================
-           TABLE FOOTER
-        ========================= */
+    /* FOOTER */
 
     .table-footer {
         padding: 17px 28px;
@@ -948,9 +1180,7 @@
         }
 
 
-    /* =========================
-           INFORMATION SECTION
-        ========================= */
+    /* ADMIN INFORMATION */
 
     .people-information {
         margin-top: 25px;
@@ -988,9 +1218,7 @@
     }
 
 
-    /* =========================
-           RESPONSIVE DESIGN
-        ========================= */
+    /* RESPONSIVE */
 
     @@media(max-width: 768px) {
 
@@ -1011,12 +1239,15 @@
             padding: 18px;
         }
 
-        .people-table th,
-        .people-table td {
-            padding: 14px;
+        .toolbar-filters {
+            width: 100%;
         }
 
         .search-box {
+            width: 100%;
+        }
+
+        .department-filter {
             width: 100%;
         }
 
@@ -1030,9 +1261,7 @@
     }
 
 
-    @@media(max - width: 480px)
-
-    {
+    @@media(max-width: 480px) {
 
         .header-left h2 {
             font-size: 21px;
@@ -1054,6 +1283,43 @@
         .table-footer {
             padding: 15px;
         }
+    }
+
+
+
+    /* PAGINATION */
+
+    .pagination-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 18px;
+        padding: 20px;
+        border-top: 1px solid #edf0f5;
+        background: #fcfdff;
+    }
+
+    .pagination-btn {
+        padding: 9px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #2474cb;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .pagination-btn:disabled {
+            background: #dce3ed;
+            color: #8995a7;
+            cursor: not-allowed;
+        }
+
+    .pagination-info {
+        color: #203958;
+        font-size: 12px;
+        font-weight: 700;
     }
 
 </style>
