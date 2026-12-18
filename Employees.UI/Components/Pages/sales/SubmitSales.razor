@@ -49,10 +49,10 @@
             {
                 <div class="alert alert-info">
                     <strong>Monthly Target:</strong>
-                    ₹@target.TargetAmount.ToString("N2")
+                    $@target.TargetAmount.ToString("N2")
                     <br />
                     <strong>Verified Sales:</strong>
-                    ₹@target.VerifiedSales.ToString("N2")
+                    $@target.VerifiedSales.ToString("N2")
                 </div>
 
                 @if (!string.IsNullOrWhiteSpace(message))
@@ -78,7 +78,8 @@
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">
-                            Sales Amount (INR)
+                            @* Sales Amount (INR) *@
+                            Sales Amount
                         </label>
 
                         <InputNumber class="form-control"
