@@ -1,0 +1,399 @@
+﻿@page "/admin/sales-dashboard"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Admin")]
+
+@inject SalesService SalesService
+
+<PageTitle>Admin Sales Dashboard</PageTitle>
+
+<div class="container-fluid mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3>Admin Sales Dashboard</h3>
+            <p class="text-muted">
+                Organization-wide sales performance overview.
+            </p>
+        </div>
+
+        <button class="btn btn-primary"
+                @onclick="LoadDashboard"
+                disabled="@loading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(success ? "alert-success" : "alert-danger")">
+            @message
+        </div>
+    }
+
+    @* MONTH AND YEAR FILTER *@
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <div class="row align-items-end">
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Month</label>
+
+                    <InputSelect class="form-select" @bind-Value="month">
+                        @foreach (var item in months)
+                        {
+                            <option value="@item.Value">
+                                @item.Name
+                            </option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Year</label>
+
+                    <InputNumber class="form-control"
+                                 @bind-Value="year" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <button class="btn btn-primary w-100"
+                            @onclick="LoadDashboard"
+                            disabled="@loading">
+                        View Dashboard
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @if (loading)
+    {
+        <div class="text-center p-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="mt-2">Loading admin sales dashboard...</p>
+        </div>
+    }
+    else if (dashboard != null)
+    {
+        @* SUMMARY CARDS *@
+
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Verified Sales</h6>
+                        <h3 class="text-success mt-2">
+                            ₹@dashboard.TotalSales.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Sales Target</h6>
+                        <h3 class="text-primary mt-2">
+                            ₹@dashboard.TotalTarget.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Overall Achievement</h6>
+                        <h3 class="text-info mt-2">
+                            @dashboard.AchievementPercentage.ToString("N2")%
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Sales Employees</h6>
+                        <h3 class="mt-2">
+                            @dashboard.TotalEmployees
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Managers</h6>
+                        <h3 class="mt-2">
+                            @dashboard.TotalManagers
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Pending Sales Records</h6>
+                        <h3 class="text-warning mt-2">
+                            @dashboard.PendingSalesRecords
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h6 class="text-muted">Calculated Incentives</h6>
+                        <h3 class="text-primary mt-2">
+                            ₹@dashboard.TotalIncentives.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* OVERALL ACHIEVEMENT *@
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+
+                <h5>Overall Sales Achievement</h5>
+
+                <div class="progress mt-3" style="height:25px;">
+
+                    <div class="progress-bar bg-success"
+                         role="progressbar"
+                         style="width:@ProgressWidth%">
+                        @dashboard.AchievementPercentage.ToString("N2")%
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        @* MANAGER PERFORMANCE *@
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-header bg-primary text-white p-3">
+                <h5 class="mb-0">Manager-wise Sales Performance</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (dashboard.ManagerPerformance == null ||
+                     dashboard.ManagerPerformance.Count == 0)
+                {
+                    <div class="alert alert-info">
+                        No manager performance records found.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Manager ID</th>
+                                    <th>Total Employees</th>
+                                    <th>Target Amount</th>
+                                    <th>Total Sales</th>
+                                    <th>Achievement</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var manager in dashboard.ManagerPerformance)
+                                {
+                                    <tr @key="manager.ManagerId">
+
+                                        <td>@manager.ManagerId</td>
+
+                                        <td>@manager.TotalEmployees</td>
+
+                                        <td>
+                                            ₹@manager.TargetAmount.ToString("N2")
+                                        </td>
+
+                                        <td class="text-success fw-bold">
+                                            ₹@manager.TotalSales.ToString("N2")
+                                        </td>
+
+                                        <td>
+                                            <span class="badge bg-info">
+                                                @manager.AchievementPercentage.ToString("N2")%
+                                            </span>
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        @* EMPLOYEE PERFORMANCE *@
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-primary text-white p-3">
+                <h5 class="mb-0">Employee-wise Sales Performance</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (dashboard.EmployeePerformance == null ||
+                     dashboard.EmployeePerformance.Count == 0)
+                {
+                    <div class="alert alert-info">
+                        No employee performance records found.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Employee ID</th>
+                                    <th>Employee Name</th>
+                                    <th>Target Amount</th>
+                                    <th>Total Sales</th>
+                                    <th>Achievement</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var employee in dashboard.EmployeePerformance)
+                                {
+                                    <tr @key="employee.EmployeeId">
+
+                                        <td>@employee.EmployeeId</td>
+
+                                        <td>
+                                            <strong>@employee.EmployeeName</strong>
+                                        </td>
+
+                                        <td>
+                                            ₹@employee.TargetAmount.ToString("N2")
+                                        </td>
+
+                                        <td class="text-success fw-bold">
+                                            ₹@employee.TotalSales.ToString("N2")
+                                        </td>
+
+                                        <td>
+                                            <span class="badge bg-info">
+                                                @employee.AchievementPercentage.ToString("N2")%
+                                            </span>
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+
+    private AdminSalesDashboardModel? dashboard;
+
+    private int month = DateTime.Now.Month;
+    private int year = DateTime.Now.Year;
+
+    private bool loading;
+    private bool success;
+
+    private string message = string.Empty;
+
+    private string ProgressWidth =>
+        Math.Clamp(
+            dashboard?.AchievementPercentage ?? 0m,
+            0m,
+            100m).ToString(
+                System.Globalization.CultureInfo.InvariantCulture);
+
+    private readonly List<(int Value, string Name)> months = new()
+    {
+        (1, "January"),
+        (2, "February"),
+        (3, "March"),
+        (4, "April"),
+        (5, "May"),
+        (6, "June"),
+        (7, "July"),
+        (8, "August"),
+        (9, "September"),
+        (10, "October"),
+        (11, "November"),
+        (12, "December")
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboard();
+    }
+
+    private async Task LoadDashboard()
+    {
+        loading = true;
+        message = string.Empty;
+        dashboard = null;
+
+        try
+        {
+            dashboard = await SalesService.GetAdminSalesDashboard(
+                month, year);
+
+            if (dashboard == null)
+            {
+                success = false;
+                message = "No dashboard data available.";
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Unable to load dashboard: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}
+

@@ -17,7 +17,6 @@ namespace Employee.BusinessLogic
         public async Task<List<Employee1>> GetAllAsync(int userId)
         {
             return await _context.Employees
-                //.Where(e => e.UserId == userId)
                 .Where(e => e.CreatedBy == userId)
                 .OrderByDescending(e => e.Id)
                 .ToListAsync();
@@ -30,8 +29,6 @@ namespace Employee.BusinessLogic
         {
             return await _context.Employees
                 .FirstOrDefaultAsync(e =>
-                    //e.Id == id &&
-                    //e.UserId == userId);
                     e.Id == id &&
                     e.CreatedBy == userId);
         }
@@ -118,7 +115,7 @@ namespace Employee.BusinessLogic
             return true;
         }
 
-        //9/12
+
         public async Task<AdminDashboardStats> GetAdminDashboardStatsAsync()
         {
             var totalEmployees =
@@ -145,34 +142,6 @@ namespace Employee.BusinessLogic
             };
         }
 
-
-
-        //public async Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(
-        //    string role)
-        //{
-        //    if (string.Equals(
-        //        role, "Employee", StringComparison.OrdinalIgnoreCase))
-        //    {
-        //        return await _context.Employees
-        //            .Select(e => new AdminDashboardPerson
-        //            {
-        //                Name = e.Name,
-        //                Email = e.Email,
-        //                Role = "Employee"
-        //            })
-        //            .ToListAsync();
-        //    }
-
-        //    return await _context.Users
-        //        .Where(u => u.Role.ToLower() == role.ToLower())
-        //        .Select(u => new AdminDashboardPerson
-        //        {
-        //            Name = u.Name,
-        //            Email = u.Email,
-        //            Role = u.Role
-        //        })
-        //        .ToListAsync();
-        //}
 
 
         public async Task<List<AdminDashboardPerson>> GetDashboardPeopleAsync(

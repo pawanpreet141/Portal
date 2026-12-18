@@ -73,6 +73,16 @@
 
             </button>
 
+            <button class="menu-item"
+                    @onclick="OpenSalesDashboard">
+
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Sales Dashboard</span>
+
+            </button>
+
+
+
         </div>
 
 
@@ -579,6 +589,10 @@
             $"/admin-people/{Uri.EscapeDataString(role)}");
     }
 
+    private void OpenSalesDashboard()
+    {
+        Navigation.NavigateTo("/admin/sales-dashboard");
+    }
 }
 
 
@@ -586,9 +600,7 @@
     
 <style>
 
-    /* ==============================
-       MAIN LAYOUT
-    ============================== */
+    /* MAIN LAYOUT */
 
     .admin-wrapper {
         min-height: 100vh;
@@ -598,9 +610,7 @@
     }
 
 
-    /* ==============================
-       SIDEBAR
-    ============================== */
+    /* SIDEBAR*/
 
     .admin-sidebar {
         width: 260px;
@@ -656,9 +666,7 @@
     }
 
 
-    /* ==============================
-       SIDEBAR MENU
-    ============================== */
+    /* SIDEBAR MENU */
 
     .sidebar-menu {
         padding: 25px 13px;
@@ -706,9 +714,7 @@
         }
 
 
-    /* ==============================
-       SIDEBAR BOTTOM
-    ============================== */
+    /*SIDEBAR BOTTOM */
 
     .sidebar-bottom {
         padding: 15px;
@@ -755,9 +761,7 @@
     }
 
 
-    /* ==============================
-       MAIN AREA
-    ============================== */
+    /* MAIN AREA */
 
     .admin-main {
         flex: 1;
@@ -767,9 +771,7 @@
     }
 
 
-    /* ==============================
-       NAVBAR
-    ============================== */
+    /* NAVBAR */
 
     .admin-navbar {
         height: 85px;
@@ -849,9 +851,7 @@
         }
 
 
-    /* ==============================
-       MAIN CONTENT
-    ============================== */
+    /*MAIN CONTENT*/
 
     .admin-content {
         padding: 35px 4%;
@@ -900,9 +900,7 @@
     }
 
 
-    /* ==============================
-       SECTION HEADING
-    ============================== */
+    /*SECTION HEADING */
 
     .section-heading {
         margin-bottom: 22px;
@@ -921,9 +919,7 @@
         }
 
 
-    /* ==============================
-       DASHBOARD CARDS
-    ============================== */
+    /* DASHBOARD CARDS */
 
     .dashboard-card {
         height: 100%;
@@ -1045,9 +1041,7 @@
         }
 
 
-    /* ==============================
-       QUICK INFORMATION
-    ============================== */
+    /* QUICK INFORMATION */
 
     .quick-info {
         margin-top: 30px;
@@ -1087,9 +1081,7 @@
     }
 
 
-    /* ==============================
-       FOOTER
-    ============================== */
+    /* FOOTER */
 
     .admin-footer {
         text-align: center;
@@ -1101,9 +1093,7 @@
     }
 
 
-    /* ==============================
-       RESPONSIVE DESIGN
-    ============================== */
+    /* RESPONSIVE DESIGN */
 
     @@media(max - width: 768px)
 

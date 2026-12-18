@@ -73,10 +73,26 @@
 
             <div class="sidebar-heading">MY ACCOUNT</div>
 
-@*             <a href="#my-profile" class="employee-nav">
-                <i class="bi bi-person-circle"></i>
-                My Profile
-            </a> *@
+            <!-- SALES MANAGEMENT -->
+            <a href="/sales/my-target" class="employee-nav">
+                <i class="bi bi-graph-up-arrow"></i>
+                My Sales Target
+            </a>
+
+            <a href="/sales/submit" class="employee-nav">
+                <i class="bi bi-cart-check"></i>
+                Submit Sales
+            </a>
+
+            <a href="/sales/my-incentive" class="employee-nav">
+                <i class="bi bi-cash-stack"></i>
+                My Incentive
+            </a>
+
+            <a href="/sales/my-history" class="employee-nav">
+                <i class="bi bi-clock-history"></i>
+                My Sales History
+            </a>
 
             <div class="sidebar-bottom">
                 <button class="employee-logout" @onclick="Logout">
@@ -796,4 +812,5 @@
 
         Navigation.NavigateTo("/login", forceLoad: true);
     }
+
 }

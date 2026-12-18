@@ -1,0 +1,235 @@
+﻿@page "/sales/manage-records"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Manager")]
+
+@inject SalesService SalesService
+
+<PageTitle>Manage Sales Records</PageTitle>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>
+            <i class="bi bi-cart-check me-2"></i>
+            Manage Sales Records
+        </h3>
+
+        <button class="btn btn-outline-primary"
+                @onclick="LoadPendingSales"
+                disabled="@loading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(success ? "alert-success" : "alert-danger")">
+            @message
+        </div>
+    }
+
+    @if (loading)
+    {
+        <div class="text-center p-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="mt-2">Loading pending sales...</p>
+        </div>
+    }
+    else if (records.Count == 0)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            No pending sales records found.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    Pending Sales Records
+                    <span class="badge bg-light text-dark ms-2">
+                        @records.Count
+                    </span>
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Record ID</th>
+                                <th>Employee</th>
+                                <th>Target ID</th>
+                                <th>Sales Amount</th>
+                                <th>Description</th>
+                                <th>Sale Date</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var record in records)
+                            {
+                                <tr @key="record.Id">
+
+                                    <td>@record.Id</td>
+
+                                    <td>
+                                        <strong>@record.EmployeeName</strong>
+                                        <br />
+                                        <small class="text-muted">
+                                            ID: @record.EmployeeId
+                                        </small>
+                                    </td>
+
+                                    <td>@record.SalesTargetId</td>
+
+                                    <td class="fw-bold text-success">
+                                        ₹@record.SalesAmount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @(record.Description ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @record.SaleDate.ToLocalTime().ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td style="min-width:180px">
+                                        <input class="form-control form-control-sm"
+                                               placeholder="Enter remarks"
+                                               @bind="remarks[record.Id]" />
+                                    </td>
+
+                                    <td style="min-width:190px">
+
+                                        <button class="btn btn-success btn-sm me-1"
+                                                disabled="@submitting"
+                                                @onclick="() => VerifySale(record.Id, true)">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Approve
+                                        </button>
+
+                                        <button class="btn btn-danger btn-sm"
+                                                disabled="@submitting"
+                                                @onclick="() => VerifySale(record.Id, false)">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Reject
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<PendingSalesRecordModel> records = new();
+
+    private Dictionary<int, string> remarks = new();
+
+    private bool loading = true;
+    private bool submitting;
+    private bool success;
+
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPendingSales();
+    }
+
+    private async Task LoadPendingSales()
+    {
+        loading = true;
+        message = string.Empty;
+
+        try
+        {
+            records = await SalesService.GetPendingSales()
+                ?? new List<PendingSalesRecordModel>();
+
+            remarks.Clear();
+
+            foreach (var record in records)
+            {
+                remarks[record.Id] = string.Empty;
+            }
+        }
+        catch (Exception ex)
+        {
+            message = "Unable to load sales records: " + ex.Message;
+            success = false;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task VerifySale(int id, bool approved)
+    {
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var request = new VerifySalesRecordRequest
+            {
+                Approved = approved,
+                Remarks = remarks.TryGetValue(id, out var value)
+                    ? value
+                    : string.Empty
+            };
+
+            var result = await SalesService.VerifySale(id, request);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                records.RemoveAll(x => x.Id == id);
+                remarks.Remove(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+}
+

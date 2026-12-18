@@ -1,0 +1,373 @@
+﻿@page "/sales/manage-incentives"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Manager")]
+
+@inject SalesService SalesService
+
+<PageTitle>Manage Incentives</PageTitle>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>
+            <i class="bi bi-cash-stack me-2"></i>
+            Manage Employee Incentives
+        </h3>
+
+        <button class="btn btn-outline-primary"
+                @onclick="LoadIncentives"
+                disabled="@loading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(success ? "alert-success" : "alert-danger")">
+            @message
+        </div>
+    }
+
+    @* Recalculate Incentive *@
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-calculator me-2"></i>
+                Recalculate Incentive
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row align-items-end">
+
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">
+                        Sales Target ID
+                    </label>
+
+                    <InputNumber class="form-control"
+                                 @bind-Value="targetId" />
+                </div>
+
+                <div class="col-md-3 mb-3">
+
+                    <button class="btn btn-primary w-100"
+                            @onclick="RecalculateIncentive"
+                            disabled="@submitting">
+
+                        <i class="bi bi-calculator me-1"></i>
+                        Recalculate
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    @* Incentive Summary *@
+
+    @if (!loading && incentives.Count > 0)
+    {
+        <div class="row mb-4">
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Incentives</h6>
+                        <h3>@incentives.Count</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Pending Incentives</h6>
+                        <h3 class="text-warning">
+                            incentives.Count(x => x.Status == 1)
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Incentive Amount</h6>
+                        <h3 class="text-success">
+                            ₹@incentives.Sum(x => x.IncentiveAmount).ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+    @* Incentive Table *@
+
+    @if (loading)
+    {
+        <div class="text-center p-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="mt-2">Loading incentives...</p>
+        </div>
+    }
+    else if (incentives.Count == 0)
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            No employee incentives found.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    Employee Incentive Records
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Incentive ID</th>
+                                <th>Employee ID</th>
+                                <th>Target Amount</th>
+                                <th>Total Sales</th>
+                                <th>Extra Sales</th>
+                                <th>Incentive Rate</th>
+                                <th>Incentive Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in incentives)
+                            {
+                                <tr @key="item.Id">
+
+                                    <td>@item.Id</td>
+
+                                    <td>@item.EmployeeId</td>
+
+                                    <td>
+                                        ₹@item.TargetAmount.ToString("N2")
+                                    </td>
+
+                                    <td class="text-success fw-bold">
+                                        ₹@item.TotalSales.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        ₹@item.ExtraSales.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @item.IncentiveRate.ToString("N2")
+                                    </td>
+
+                                    <td class="text-primary fw-bold">
+                                        ₹@item.IncentiveAmount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <span class="@GetStatusClass(item.Status)">
+                                            @GetStatusName(item.Status)
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        @if (item.Status == 1)
+                                        {
+                                            <button class="btn btn-success btn-sm"
+                                                    disabled="@submitting"
+                                                    @onclick="() => ApproveIncentive(item.Id)">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Approve
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                No action
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<IncentiveResponse> incentives = new();
+
+    private int targetId;
+
+    private bool loading = true;
+    private bool submitting;
+    private bool success;
+
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadIncentives();
+    }
+
+    // LOAD ALL INCENTIVES
+
+    private async Task LoadIncentives()
+    {
+        loading = true;
+        message = string.Empty;
+
+        try
+        {
+            incentives = await SalesService.GetAllIncentiveDetails()
+                ?? new List<IncentiveResponse>();
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Unable to load incentives: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    // APPROVE INCENTIVE
+
+    private async Task ApproveIncentive(int id)
+    {
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var request = new ApproveIncentiveRequest();
+
+            var result = await SalesService.ApproveIncentive(
+                id,
+                request);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                await LoadIncentives();
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+
+    // RECALCULATE INCENTIVE
+
+    private async Task RecalculateIncentive()
+    {
+        if (targetId <= 0)
+        {
+            success = false;
+            message = "Please enter a valid Sales Target ID.";
+            return;
+        }
+
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var result = await SalesService.RecalculateIncentive(
+                targetId);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                await LoadIncentives();
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+
+    // STATUS COLOR
+
+    private string GetStatusName(int status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Approved",
+            3 => "Rejected",
+            4 => "Paid",
+            _ => "Unknown"
+        };
+    }
+
+    private string GetStatusClass(int status)
+    {
+        return status switch
+        {
+            1 => "badge bg-warning text-dark",
+            2 => "badge bg-success",
+            3 => "badge bg-danger",
+            4 => "badge bg-primary",
+            _ => "badge bg-secondary"
+        };
+    }
+}

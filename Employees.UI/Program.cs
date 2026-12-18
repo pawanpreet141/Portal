@@ -9,12 +9,6 @@ builder.Services
     .AddRazorComponents()
     .AddInteractiveServerComponents();
 
-//builder.Services.AddHttpClient<HttpClientWrapper>(client =>
-//{
-//    client.BaseAddress =
-//        new Uri("https://localhost:44397/");
-//});
-
 // Use polly
 builder.Services
     .AddHttpClient<HttpClientWrapper>(client =>
@@ -47,6 +41,8 @@ builder.Services.AddScoped<AuthenticationStateProvider>(
 builder.Services.AddAuthorizationCore();
 
 builder.Services.AddScoped<LeaveService>();
+
+builder.Services.AddScoped<SalesService>();
 
 var app = builder.Build();
 

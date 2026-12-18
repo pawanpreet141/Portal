@@ -1,0 +1,250 @@
+﻿@page "/sales/my-history"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Employee,Sales")]
+
+@inject SalesService SalesService
+
+<PageTitle>My Sales History</PageTitle>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3>
+            <i class="bi bi-clock-history me-2"></i>
+            My Sales History
+        </h3>
+
+        <button class="btn btn-outline-primary"
+                @onclick="LoadHistory"
+                disabled="@loading">
+
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert alert-danger">
+            @message
+        </div>
+    }
+
+    @if (loading)
+    {
+        <div class="text-center p-5">
+            <div class="spinner-border text-primary"></div>
+            <p class="mt-2">Loading sales history...</p>
+        </div>
+    }
+    else
+    {
+        @* SUMMARY CARDS *@
+
+        <div class="row mb-4">
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Records</h6>
+                        <h3>@records.Count</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Pending</h6>
+                        <h3 class="text-warning">
+                            @records.Count(x => x.Status == 1)
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Verified</h6>
+                        <h3 class="text-success">
+                            @records.Count(x => x.Status == 2)
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Rejected</h6>
+                        <h3 class="text-danger">
+                            @records.Count(x => x.Status == 3)
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        @* SALES TABLE *@
+
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-primary text-white p-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-receipt me-2"></i>
+                    Sales Records
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (records.Count == 0)
+                {
+                    <div class="alert alert-info mb-0">
+                        No sales records found.
+                        Submit your sales to see them here.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Record ID</th>
+                                    <th>Target ID</th>
+                                    <th>Sales Amount</th>
+                                    <th>Description</th>
+                                    <th>Sale Date</th>
+                                    <th>Status</th>
+                                    <th>Manager Remarks</th>
+                                    <th>Verified At</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var item in records)
+                                {
+                                    <tr @key="item.Id">
+
+                                        <td>@item.Id</td>
+
+                                        <td>@item.SalesTargetId</td>
+
+                                        <td class="fw-bold text-success">
+                                            ₹@item.SalesAmount.ToString("N2")
+                                        </td>
+
+                                        <td>
+                                            @(string.IsNullOrWhiteSpace(item.Description)
+                                                ? "-"
+                                                : item.Description)
+                                        </td>
+
+                                        <td>
+                                            @item.SaleDate.ToString("dd-MM-yyyy")
+                                        </td>
+
+                                        <td>
+                                            <span class="@GetStatusClass(item.Status)">
+                                                @GetStatusName(item.Status)
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            @(string.IsNullOrWhiteSpace(item.VerificationRemarks)
+                                                ? "-"
+                                                : item.VerificationRemarks)
+                                        </td>
+
+                                        <td>
+                                            @(item.VerifiedAt.HasValue
+                                                ? item.VerifiedAt.Value.ToString("dd-MM-yyyy HH:mm")
+                                                : "-")
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<SalesHistoryResponse> records = new();
+
+    private bool loading = true;
+
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadHistory();
+    }
+
+    private async Task LoadHistory()
+    {
+        loading = true;
+        message = string.Empty;
+
+        try
+        {
+            records = await SalesService.GetMySalesHistory()
+                ?? new List<SalesHistoryResponse>();
+        }
+        catch (Exception ex)
+        {
+            message = "Unable to load sales history: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private string GetStatusName(int status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Verified",
+            3 => "Rejected",
+            _ => "Unknown"
+        };
+    }
+
+    private string GetStatusClass(int status)
+    {
+        return status switch
+        {
+            1 => "badge bg-warning text-dark",
+            2 => "badge bg-success",
+            3 => "badge bg-danger",
+            _ => "badge bg-secondary"
+        };
+    }
+}
+

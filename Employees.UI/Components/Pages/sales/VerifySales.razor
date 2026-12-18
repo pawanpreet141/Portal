@@ -1,0 +1,320 @@
+﻿@page "/sales/verify-sales"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Manager")]
+
+@inject SalesService SalesService
+
+<PageTitle>Verify Sales</PageTitle>
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>
+            <i class="bi bi-clipboard-check me-2"></i>
+            Verify Sales Records
+        </h3>
+
+        <button class="btn btn-outline-primary"
+                @onclick="LoadPendingSales"
+                disabled="@loading">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            Refresh
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(success ? "alert-success" : "alert-danger")">
+            @message
+        </div>
+    }
+
+    @if (loading)
+    {
+        <div class="text-center p-5">
+            <div class="spinner-border text-primary"></div>
+            <p>Loading pending sales...</p>
+        </div>
+    }
+    else
+    {
+        <div class="row mb-4">
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Pending Records</h6>
+                        <h3 class="text-warning">@records.Count</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Pending Sales Amount</h6>
+                        <h3 class="text-primary">
+                            ₹@records.Sum(x => x.SalesAmount).ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-header bg-primary text-white p-3">
+                <h5 class="mb-0">Pending Sales Records</h5>
+            </div>
+
+            <div class="card-body">
+
+                @if (records.Count == 0)
+                {
+                    <div class="alert alert-info mb-0">
+                        No pending sales records found.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="table table-bordered table-hover align-middle">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Record ID</th>
+                                    <th>Employee</th>
+                                    <th>Target ID</th>
+                                    <th>Sales Amount</th>
+                                    <th>Description</th>
+                                    <th>Sale Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var item in records)
+                                {
+                                    <tr @key="item.Id">
+
+                                        <td>@item.Id</td>
+
+                                        <td>
+                                            <strong>@item.EmployeeName</strong>
+                                            <br />
+                                            <small class="text-muted">
+                                                ID: @item.EmployeeId
+                                            </small>
+                                        </td>
+
+                                        <td>@item.SalesTargetId</td>
+
+                                        <td class="text-success fw-bold">
+                                            ₹@item.SalesAmount.ToString("N2")
+                                        </td>
+
+                                        <td>@item.Description</td>
+
+                                        <td>
+                                            @item.SaleDate.ToString("dd-MM-yyyy")
+                                        </td>
+
+                                        <td>
+                                            <button class="btn btn-primary btn-sm"
+                                                    @onclick="() => SelectRecord(item)">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Review
+                                            </button>
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        @if (selectedRecord != null)
+        {
+            <div class="card shadow-sm border-0 mb-4">
+
+                <div class="card-header bg-dark text-white p-3">
+                    <h5 class="mb-0">
+                        Review Sales Record #@selectedRecord.Id
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    <p>
+                        <strong>Employee:</strong>
+                        @selectedRecord.EmployeeName
+                    </p>
+
+                    <p>
+                        <strong>Sales Amount:</strong>
+                        ₹@selectedRecord.SalesAmount.ToString("N2")
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        @selectedRecord.Description
+                    </p>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Verification Remarks
+                        </label>
+
+                        <InputTextArea class="form-control"
+                                       @bind-Value="remarks"
+                                       rows="3"
+                                       placeholder="Enter verification remarks..." />
+                    </div>
+
+                    <button class="btn btn-success me-2"
+                            @onclick="() => HandleVerifySales(true)"
+                            disabled="@submitting">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Approve
+                    </button>
+
+                    <button class="btn btn-danger me-2"
+                            @onclick="() => HandleVerifySales(false)"
+                            disabled="@submitting">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Reject
+                    </button>
+
+                    <button class="btn btn-secondary"
+                            @onclick="CancelReview"
+                            disabled="@submitting">
+                        Cancel
+                    </button>
+
+                </div>
+            </div>
+        }
+    }
+
+</div>
+
+@code {
+
+    private List<PendingSalesRecordModel> records = new();
+
+    private PendingSalesRecordModel? selectedRecord;
+
+    private string remarks = string.Empty;
+    private string message = string.Empty;
+
+    private bool loading = true;
+    private bool submitting;
+    private bool success;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPendingSales();
+    }
+
+    private async Task LoadPendingSales()
+    {
+        loading = true;
+        message = string.Empty;
+
+        try
+        {
+            records = await SalesService.GetPendingSales()
+                ?? new List<PendingSalesRecordModel>();
+
+            selectedRecord = null;
+            remarks = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Unable to load pending sales: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private void SelectRecord(PendingSalesRecordModel item)
+    {
+        selectedRecord = item;
+        remarks = string.Empty;
+        message = string.Empty;
+    }
+
+    // private async Task VerifySales(bool approved)
+    private async Task HandleVerifySales(bool approved)
+    {
+        if (selectedRecord == null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(remarks))
+        {
+            success = false;
+            message = "Please enter verification remarks.";
+            return;
+        }
+
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var request = new VerifySalesRecordRequest
+            {
+                Approved = approved,
+                Remarks = remarks
+            };
+
+            var result = await SalesService.VerifySale(
+                selectedRecord.Id,
+                request);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                selectedRecord = null;
+                remarks = string.Empty;
+
+                await LoadPendingSales();
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+
+    private void CancelReview()
+    {
+        selectedRecord = null;
+        remarks = string.Empty;
+        message = string.Empty;
+    }
+}

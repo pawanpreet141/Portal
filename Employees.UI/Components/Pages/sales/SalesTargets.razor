@@ -1,0 +1,220 @@
+﻿@page "/sales/my-target"
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Employee,Sales")]
+@inject SalesService SalesService
+
+<PageTitle>My Sales Target</PageTitle>
+
+<div class="container mt-4">
+
+    <h3 class="mb-4">My Monthly Sales Target</h3>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Month</label>
+
+                    <InputSelect class="form-select"
+                                 @bind-Value="month">
+                        @foreach (var item in months)
+                        {
+                            <option value="@item.Value">
+                                @item.Name
+                            </option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-5 mb-3">
+                    <label class="form-label">Year</label>
+
+                    <InputNumber class="form-control"
+                                 @bind-Value="year" />
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end mb-3">
+                    <button class="btn btn-primary w-100"
+                            @onclick="LoadTarget"
+                            disabled="@loading">
+                        View
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    @if (loading)
+    {
+        <div class="text-center p-4">
+            <div class="spinner-border text-primary"></div>
+            <p>Loading sales target...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert alert-info">
+            @message
+        </div>
+    }
+    else if (target != null)
+    {
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Monthly Target</h6>
+                        <h3>₹@target.TargetAmount.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Verified Sales</h6>
+                        <h3 class="text-success">
+                            ₹@target.VerifiedSales.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Remaining Target</h6>
+                        <h3 class="text-danger">
+                            ₹@target.Remaining.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Extra Sales</h6>
+                        <h3>₹@target.ExtraSales.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Achievement</h6>
+                        <h3>@target.AchievementPercentage.ToString("N2")%</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Estimated Incentive</h6>
+                        <h3 class="text-primary">
+                            ₹@target.EstimatedIncentive.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm border-0 mt-3">
+            <div class="card-body">
+
+                <h5>Target Achievement Progress</h5>
+
+                <div class="progress mt-3" style="height:25px;">
+
+                    <div class="progress-bar bg-success"
+                         role="progressbar"
+                         style="width:@ProgressWidth%">
+                        @target.AchievementPercentage.ToString("N2")%
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private SalesTargetResponse? target;
+
+    private int month = DateTime.Now.Month;
+    private int year = DateTime.Now.Year;
+
+    private bool loading;
+    private string message = string.Empty;
+
+    private string ProgressWidth =>
+        Math.Clamp(
+            target?.AchievementPercentage ?? 0m,
+            0m,
+            100m).ToString(
+                System.Globalization.CultureInfo.InvariantCulture);
+
+    private readonly List<(int Value, string Name)> months =
+        new()
+        {
+            (1, "January"),
+            (2, "February"),
+            (3, "March"),
+            (4, "April"),
+            (5, "May"),
+            (6, "June"),
+            (7, "July"),
+            (8, "August"),
+            (9, "September"),
+            (10, "October"),
+            (11, "November"),
+            (12, "December")
+        };
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTarget();
+    }
+
+    private async Task LoadTarget()
+    {
+        loading = true;
+        message = string.Empty;
+        target = null;
+
+        try
+        {
+            target = await SalesService.GetMyTarget(month, year);
+
+            if (target == null)
+            {
+                message = "No sales target found for this month.";
+            }
+        }
+        catch (HttpRequestException ex)
+        {
+            message = "Unable to load sales target: " + ex.Message;
+        }
+        catch (Exception ex)
+        {
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+}
+

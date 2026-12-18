@@ -112,9 +112,6 @@ public class EmployeeService : IEmployeeService
             employee.Name = employeeUser.Name;
             employee.Email = employeeUser.Email;
             employee.Department = employee.Team;
-            //employee.UserId = creator.Id;
-            //employee.LoginUserId = employeeUser.Id;
-            //employee.ManagerId = creator.ManagerId;
 
             // Employee's own login account ID
             employee.UserId = employeeUser.Id;

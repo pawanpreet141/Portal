@@ -1,0 +1,217 @@
+﻿@page "/sales/my-incentive"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Employee,Sales")]
+
+@inject SalesService SalesService
+
+<PageTitle>My Sales Incentive</PageTitle>
+
+<div class="container mt-4">
+
+    <h3 class="mb-4">
+        <i class="bi bi-cash-stack me-2"></i>
+        My Sales Incentive
+    </h3>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <label class="form-label fw-bold">
+                Sales Target ID
+            </label>
+
+            <div class="input-group">
+                <InputNumber class="form-control"
+                             @bind-Value="targetId" />
+
+                <button class="btn btn-primary"
+                        @onclick="LoadIncentive"
+                        disabled="@loading">
+                    View Incentive
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    @if (loading)
+    {
+        <div class="text-center p-4">
+            <div class="spinner-border text-primary"></div>
+            <p>Loading incentive details...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert alert-info">
+            @message
+        </div>
+    }
+    else if (incentive != null)
+    {
+        <div class="row">
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Target Amount</h6>
+                        <h3>₹@incentive.TargetAmount.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Total Sales</h6>
+                        <h3 class="text-success">
+                            ₹@incentive.TotalSales.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Extra Sales</h6>
+                        <h3>
+                            ₹@incentive.ExtraSales.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Incentive Rate</h6>
+                        <h3>@incentive.IncentiveRate.ToString("N2")</h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Incentive Amount</h6>
+                        <h3 class="text-primary">
+                            ₹@incentive.IncentiveAmount.ToString("N2")
+                        </h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h6 class="text-muted">Approval Status</h6>
+
+                        <span class="@GetStatusClass(incentive.Status)">
+                            @* @incentive.Status *@
+                            @GetStatusName(incentive.Status)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card shadow-sm border-0 mt-3">
+            <div class="card-body">
+                <h5>Incentive Information</h5>
+
+                <p>
+                    <strong>Incentive ID:</strong>
+                    @incentive.Id
+                </p>
+
+                <p>
+                    <strong>Sales Target ID:</strong>
+                    @incentive.SalesTargetId
+                </p>
+
+                <p>
+                    <strong>Created Date:</strong>
+                    @incentive.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                </p>
+
+                <p>
+                    <strong>Approved Date:</strong>
+                    @(incentive.ApprovedAt?.ToLocalTime().ToString("dd MMM yyyy") ?? "Not approved yet")
+                </p>
+            </div>
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private int targetId;
+
+    private EmployeeIncentiveModel? incentive;
+
+    private bool loading;
+    private string message = string.Empty;
+
+    private async Task LoadIncentive()
+    {
+        if (targetId <= 0)
+        {
+            message = "Please enter a valid Sales Target ID.";
+            incentive = null;
+            return;
+        }
+
+        loading = true;
+        message = string.Empty;
+        incentive = null;
+
+        try
+        {
+            incentive = await SalesService.GetMyIncentiveDetails(targetId);
+
+            if (incentive == null)
+                message = "No incentive found for this sales target.";
+        }
+        catch (Exception ex)
+        {
+            message = "Unable to load incentive: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private string GetStatusName(int status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Approved",
+            3 => "Rejected",
+            4 => "Paid",
+            _ => "Unknown"
+        };
+    }
+
+    private string GetStatusClass(int status)
+    {
+        return status switch
+        {
+            1 => "badge bg-warning text-dark fs-6",
+            2 => "badge bg-success fs-6",
+            3 => "badge bg-danger fs-6",
+            4 => "badge bg-primary fs-6",
+            _ => "badge bg-secondary fs-6"
+        };
+    }
+}

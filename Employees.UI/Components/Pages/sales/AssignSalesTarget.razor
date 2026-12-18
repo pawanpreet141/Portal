@@ -1,0 +1,289 @@
+﻿@page "/sales/assign-target"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+
+@attribute [Authorize(Roles = "Manager")]
+
+@inject SalesService SalesService
+@inject NavigationManager Navigation
+
+<PageTitle>Assign Sales Target</PageTitle>
+
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-primary text-white p-3">
+            <h4 class="mb-0">
+                <i class="bi bi-bullseye me-2"></i>
+                Assign Sales Target
+            </h4>
+        </div>
+
+        
+        <button type="button"
+                class="btn btn-outline-dark ms-2"
+                @onclick="GoBack">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </button>
+
+        <div class="card-body p-4">
+
+            @if (loadingEmployees)
+            {
+                <div class="text-center p-4">
+                    <div class="spinner-border text-primary"></div>
+                    <p>Loading employees...</p>
+                </div>
+            }
+            else if (!string.IsNullOrWhiteSpace(message) && employees.Count == 0)
+            {
+                <div class="alert alert-warning">
+                    @message
+                </div>
+            }
+            else if (employees.Count == 0)
+            {
+                <div class="alert alert-info">
+                    No Sales employees found.
+                </div>
+            }
+            else
+            {
+                @if (!string.IsNullOrWhiteSpace(message))
+                {
+                    <div class="alert @(success ? "alert-success" : "alert-danger")">
+                        @message
+                    </div>
+                }
+
+                <EditForm Model="request" OnValidSubmit="AssignTarget">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Select Sales Employee
+                        </label>
+
+                        <InputSelect class="form-select"
+                                     @bind-Value="request.EmployeeId">
+                            <option value="0">-- Select Employee --</option>
+
+                            @foreach (var employee in employees)
+                            {
+                                <option value="@employee.Id">
+                                    @employee.Name - @employee.Email
+                                </option>
+                            }
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => request.EmployeeId)" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">
+                            Target Amount (INR)
+                        </label>
+
+                        <InputNumber class="form-control"
+                                     @bind-Value="request.TargetAmount"
+                                     placeholder="Enter target amount" />
+
+                        <ValidationMessage For="@(() => request.TargetAmount)" />
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                Month
+                            </label>
+
+                            <InputSelect class="form-select"
+                                         @bind-Value="request.Month">
+
+                                @foreach (var month in months)
+                                {
+                                    <option value="@month.Value">
+                                        @month.Name
+                                    </option>
+                                }
+
+                            </InputSelect>
+
+                            <ValidationMessage For="@(() => request.Month)" />
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">
+                                Year
+                            </label>
+
+                            <InputNumber class="form-control"
+                                         @bind-Value="request.Year" />
+
+                            <ValidationMessage For="@(() => request.Year)" />
+                        </div>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary px-4"
+                            disabled="@submitting">
+
+                        @if (submitting)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span>Assigning... </span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-check-circle me-2"></i>
+                            <span>  Assign Target </span>
+                        }
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary ms-2"
+                            @onclick="ResetForm">
+                        Clear
+                    </button>
+
+@*                     <button type="button"
+                            class="btn btn-outline-dark ms-2"
+                            @onclick="GoBack">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back
+                    </button> *@
+
+
+                </EditForm>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@code {
+
+    private List<SalesEmployeeModel> employees = new();
+
+    private CreateSalesTargetRequest request = new();
+
+    private bool loadingEmployees = true;
+    private bool submitting;
+    private bool success;
+
+    private string message = string.Empty;
+
+    private readonly List<(int Value, string Name)> months = new()
+    {
+        (1, "January"),
+        (2, "February"),
+        (3, "March"),
+        (4, "April"),
+        (5, "May"),
+        (6, "June"),
+        (7, "July"),
+        (8, "August"),
+        (9, "September"),
+        (10, "October"),
+        (11, "November"),
+        (12, "December")
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        request.Month = DateTime.Now.Month;
+        request.Year = DateTime.Now.Year;
+
+        await LoadEmployees();
+    }
+
+    private async Task LoadEmployees()
+    {
+        loadingEmployees = true;
+        message = string.Empty;
+
+        try
+        {
+            employees = await SalesService.GetSalesEmployees()
+                ?? new List<SalesEmployeeModel>();
+        }
+        catch (Exception ex)
+        {
+            message = "Unable to load employees: " + ex.Message;
+        }
+        finally
+        {
+            loadingEmployees = false;
+        }
+    }
+
+    private async Task AssignTarget()
+    {
+        if (request.EmployeeId <= 0)
+        {
+            message = "Please select an employee.";
+            success = false;
+            return;
+        }
+
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var result = await SalesService.AssignTarget(request);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                request = new CreateSalesTargetRequest
+                {
+                    Month = DateTime.Now.Month,
+                    Year = DateTime.Now.Year
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+
+    private void ResetForm()
+    {
+        request = new CreateSalesTargetRequest
+        {
+            Month = DateTime.Now.Month,
+            Year = DateTime.Now.Year
+        };
+
+        message = string.Empty;
+        success = false;
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/manager-dashboard");
+    }
+}
+

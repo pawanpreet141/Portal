@@ -19,6 +19,21 @@ namespace Employee.Data.Data
 
         public DbSet<LeaveRequest> LeaveRequests { get; set; }
 
+
+        // SALES TARGET MANAGEMENT
+        public DbSet<SalesTarget> SalesTargets { get; set; }
+
+        public DbSet<SalesRecord> SalesRecords { get; set; }
+
+        public DbSet<IncentiveRule> IncentiveRules { get; set; }
+
+        public DbSet<EmployeeIncentive> EmployeeIncentives { get; set; }
+
+        public DbSet<IncentivePayment> IncentivePayments { get; set; }
+
+
+
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -238,6 +253,173 @@ namespace Employee.Data.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
 
+
+
+
+            // SALES TARGET TABLE
+
+            modelBuilder.Entity<SalesTarget>()
+                .ToTable("TblSalesTargets");
+
+            modelBuilder.Entity<SalesTarget>()
+                .HasKey(x => x.Id);
+
+            modelBuilder.Entity<SalesTarget>()
+                .Property(x => x.TargetAmount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<SalesTarget>()
+                .Property(x => x.IncentiveRatePerDollar)
+                .HasPrecision(18, 2);
+
+            // One target per employee per month
+            modelBuilder.Entity<SalesTarget>()
+                .HasIndex(x => new
+                {
+                    x.EmployeeId,
+                    x.Month,
+                    x.Year
+                })
+                .IsUnique();
+
+            // Employee relationship
+            modelBuilder.Entity<SalesTarget>()
+                .HasOne(x => x.Employee)
+                .WithMany()
+                .HasForeignKey(x => x.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Manager relationship - User.Id
+            modelBuilder.Entity<SalesTarget>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.ManagerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            // SALES RECORD TABLE
+            modelBuilder.Entity<SalesRecord>()
+                .ToTable("TblSalesRecords");
+
+            modelBuilder.Entity<SalesRecord>()
+                .HasKey(x => x.Id);
+
+            modelBuilder.Entity<SalesRecord>()
+                .Property(x => x.SalesAmount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<SalesRecord>()
+                .HasOne(x => x.SalesTarget)
+                .WithMany(x => x.SalesRecords)
+                .HasForeignKey(x => x.SalesTargetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<SalesRecord>()
+                .HasOne(x => x.Employee)
+                .WithMany()
+                .HasForeignKey(x => x.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // User who entered the sale
+            modelBuilder.Entity<SalesRecord>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.EnteredByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Manager who verified the sale
+            modelBuilder.Entity<SalesRecord>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.VerifiedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // INCENTIVE RULE TABLE
+
+            modelBuilder.Entity<IncentiveRule>()
+                .ToTable("IncentiveRules");
+
+            modelBuilder.Entity<IncentiveRule>()
+                .HasKey(x => x.Id);
+
+            modelBuilder.Entity<IncentiveRule>()
+                .Property(x => x.RatePerDollar)
+                .HasPrecision(18, 2);
+
+            // EMPLOYEE INCENTIVE TABLE
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .ToTable("EmployeeIncentives");
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .HasKey(x => x.Id);
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .Property(x => x.TargetAmount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .Property(x => x.TotalSales)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .Property(x => x.ExtraSales)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .Property(x => x.IncentiveRate)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .Property(x => x.IncentiveAmount)
+                .HasPrecision(18, 2);
+
+            // One incentive calculation per target
+            modelBuilder.Entity<EmployeeIncentive>()
+                .HasIndex(x => x.SalesTargetId)
+                .IsUnique();
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .HasOne<SalesTarget>()
+                .WithMany()
+                .HasForeignKey(x => x.SalesTargetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .HasOne<Employee1>()
+                .WithMany()
+                .HasForeignKey(x => x.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<EmployeeIncentive>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.ApprovedByManagerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // INCENTIVE PAYMENT TABLE
+
+            modelBuilder.Entity<IncentivePayment>()
+                .ToTable("IncentivePayments");
+
+            modelBuilder.Entity<IncentivePayment>()
+                .HasKey(x => x.Id);
+
+            modelBuilder.Entity<IncentivePayment>()
+                .Property(x => x.Amount)
+                .HasPrecision(18, 2);
+
+            modelBuilder.Entity<IncentivePayment>()
+                .HasOne<EmployeeIncentive>()
+                .WithMany()
+                .HasForeignKey(x => x.EmployeeIncentiveId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<IncentivePayment>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.PaidByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

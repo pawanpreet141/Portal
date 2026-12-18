@@ -1,3 +1,4 @@
+using employee.businesslogic;
 using Employee.API.Healthcheck;
 using Employee.API.Middleware;
 using Employee.API.Validators;
@@ -5,6 +6,8 @@ using Employee.BusinessLogic;
 using Employee.Data.Data;
 using Employee.Data.Models;
 using FluentValidation;
+using Hangfire;
+using Hangfire.MySql;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
@@ -16,8 +19,6 @@ using Serilog;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
-using Hangfire;
-using Hangfire.MySql;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -157,22 +158,8 @@ builder.Services.AddHangfire(configuration =>
                 }));
 });
 
-// START HANGFIRE SERVER
 
 builder.Services.AddHangfireServer();
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 builder.Services.AddScoped<
@@ -249,8 +236,25 @@ builder.Services.AddScoped<LeaveAccrualService>();
 
 
 
+builder.Services.AddScoped<
+    ISalesTargetRepository,
+    SalesTargetRepository>();
+
+builder.Services.AddScoped<
+    ISalesRecordRepository,
+    SalesRecordRepository>();
+
+builder.Services.AddScoped<
+    ISalesTargetService,
+    SalesTargetService>();
+
+builder.Services.AddScoped<
+    IIncentiveService,
+    IncentiveService>();
 
 var app = builder.Build();
+
+
 
 // Hangfire Dashboard
 app.UseHangfireDashboard("/hangfire");
