@@ -302,6 +302,28 @@ namespace Employees.UI.Components.Pages
         {
             Navigation.NavigateTo("/my-leaves");
         }
+
+
+
+
+        private bool showProfile = false;
+
+        private void ToggleProfile()
+        {
+            showProfile = !showProfile;
+        }
+
+        private void CloseProfile()
+        {
+            showProfile = false;
+        }
+
+
+
+
+
+
+
     }
 }
 

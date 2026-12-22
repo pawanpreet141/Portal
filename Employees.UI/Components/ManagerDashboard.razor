@@ -15,6 +15,7 @@
 
     <!-- SIDEBAR -->
     <aside class="dashboard-sidebar">
+
         <div class="sidebar-brand">
             <div class="brand-icon">
                 <i class="bi bi-grid-1x2-fill"></i>
@@ -25,14 +26,22 @@
             </div>
         </div>
 
-        <div class="sidebar-profile">
+        <!-- CLICKABLE MANAGER PROFILE -->
+        <div class="sidebar-profile"
+             @onclick="ShowManagerProfile"
+             style="cursor:pointer;"
+             title="View Manager Profile">
+
             <div class="profile-avatar">
-                @((Session.Name?.Length > 0) ? Session.Name.Substring(0, 1).ToUpper() : "M")
+                @ManagerInitial
             </div>
-            <div> 
+
+            <div>
                 <strong>@Session.Name</strong>
                 <small>Manager</small>
             </div>
+
+            <i class="bi bi-chevron-right ms-auto"></i>
         </div>
 
         <div class="sidebar-heading">MAIN MENU</div>
@@ -100,6 +109,7 @@
                 Logout
             </button>
         </div>
+
     </aside>
 
     <!-- MAIN CONTENT -->
@@ -107,28 +117,39 @@
 
         <!-- TOP HEADER -->
         <header class="dashboard-topbar">
+
             <div>
                 <h2>Manager Dashboard</h2>
                 <p>Welcome back, @Session.Name! Here's your overview.</p>
             </div>
 
             <div class="topbar-right">
+
                 <span class="role-badge">
                     <i class="bi bi-shield-check"></i>
                     Manager
                 </span>
 
-                <div class="topbar-avatar">
-                    @((Session.Name?.Length > 0) ? Session.Name.Substring(0, 1).ToUpper() : "M")
+                <!-- CLICKABLE AVATAR -->
+                <div class="topbar-avatar"
+                     @onclick="ShowManagerProfile"
+                     style="cursor:pointer;"
+                     title="View Manager Profile">
+                    @ManagerInitial
                 </div>
+
             </div>
+
         </header>
 
         <!-- WELCOME BANNER -->
         <section class="welcome-banner">
+
             <div>
                 <span class="welcome-label">MANAGER PANEL</span>
+
                 <h2>Manage Your Team Efficiently</h2>
+
                 <p>
                     Monitor employee accounts, manage leave requests
                     and keep everything organized.
@@ -138,8 +159,8 @@
             <div class="banner-icon">
                 <i class="bi bi-buildings"></i>
             </div>
-        </section>
 
+        </section>
 
         <!-- ACCOUNT STATISTICS -->
         <section class="dashboard-section">
@@ -161,54 +182,73 @@
             else if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 <div class="alert alert-danger">
+
                     <i class="bi bi-exclamation-circle me-2"></i>
+
                     @ErrorMessage
+
                     <button class="btn btn-sm btn-outline-danger ms-3"
                             @onclick="LoadDashboard">
                         Retry
                     </button>
+
                 </div>
             }
             else if (Dashboard != null)
             {
                 <div class="row g-3">
 
+                    <!-- TOTAL HR -->
                     <div class="col-md-4">
                         <div class="stat-card">
+
                             <div class="stat-top">
                                 <span>Total HR Created</span>
+
                                 <div class="stat-icon stat-blue">
                                     <i class="bi bi-people-fill"></i>
                                 </div>
                             </div>
+
                             <h2>@Dashboard.TotalHR</h2>
                             <small>HR accounts created</small>
+
                         </div>
                     </div>
 
+                    <!-- TOTAL TECHNICAL -->
                     <div class="col-md-4">
                         <div class="stat-card">
+
                             <div class="stat-top">
                                 <span>Total Technical Created</span>
+
                                 <div class="stat-icon stat-green">
                                     <i class="bi bi-person-gear"></i>
                                 </div>
                             </div>
+
                             <h2>@Dashboard.TotalTechnical</h2>
                             <small>Technical accounts created</small>
+
                         </div>
                     </div>
 
+                    <!-- TOTAL ACCOUNTS -->
                     <div class="col-md-4">
                         <div class="stat-card">
+
                             <div class="stat-top">
                                 <span>Total Accounts</span>
+
                                 <div class="stat-icon stat-orange">
                                     <i class="bi bi-person-check-fill"></i>
                                 </div>
                             </div>
+
                             <h2>@Dashboard.TotalCreated</h2>
                             <small>Total accounts created</small>
+
                         </div>
                     </div>
 
@@ -216,18 +256,30 @@
 
                 <!-- HR USERS TABLE -->
                 <div class="data-card mt-4">
+
                     <div class="data-card-header">
+
                         <div>
-                            <h5><i class="bi bi-people-fill text-primary me-2"></i>HR Users</h5>
-                            <small>HR accounts created by @Session.Name</small>
+                            <h5>
+                                <i class="bi bi-people-fill text-primary me-2"></i>
+                                HR Users
+                            </h5>
+
+                            <small>
+                                HR accounts created by @Session.Name
+                            </small>
                         </div>
+
                         <span class="count-badge">
                             @Dashboard.HRUsers.Count() Users
                         </span>
+
                     </div>
 
                     <div class="table-responsive">
+
                         <table class="table custom-table">
+
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -236,17 +288,22 @@
                                     <th>ROLE</th>
                                 </tr>
                             </thead>
+
                             <tbody>
+
                                 @if (Dashboard.HRUsers.Any())
                                 {
                                     @foreach (var user in Dashboard.HRUsers)
                                     {
                                         <tr>
                                             <td>#@user.Id</td>
+
                                             <td>
                                                 <strong>@user.Name</strong>
                                             </td>
+
                                             <td>@user.Email</td>
+
                                             <td>
                                                 <span class="table-role role-hr">
                                                     @user.Role
@@ -264,25 +321,40 @@
                                         </td>
                                     </tr>
                                 }
+
                             </tbody>
+
                         </table>
+
                     </div>
                 </div>
 
                 <!-- TECHNICAL USERS TABLE -->
                 <div class="data-card mt-4 mb-4">
+
                     <div class="data-card-header">
+
                         <div>
-                            <h5><i class="bi bi-person-gear text-success me-2"></i>Technical Users</h5>
-                            <small>Technical accounts created by @Session.Name</small>
+                            <h5>
+                                <i class="bi bi-person-gear text-success me-2"></i>
+                                Technical Users
+                            </h5>
+
+                            <small>
+                                Technical accounts created by @Session.Name
+                            </small>
                         </div>
+
                         <span class="count-badge">
                             @Dashboard.TechnicalUsers.Count() Users
                         </span>
+
                     </div>
 
                     <div class="table-responsive">
+
                         <table class="table custom-table">
+
                             <thead>
                                 <tr>
                                     <th>ID</th>
@@ -291,15 +363,22 @@
                                     <th>ROLE</th>
                                 </tr>
                             </thead>
+
                             <tbody>
+
                                 @if (Dashboard.TechnicalUsers.Any())
                                 {
                                     @foreach (var user in Dashboard.TechnicalUsers)
                                     {
                                         <tr>
                                             <td>#@user.Id</td>
-                                            <td><strong>@user.Name</strong></td>
+
+                                            <td>
+                                                <strong>@user.Name</strong>
+                                            </td>
+
                                             <td>@user.Email</td>
+
                                             <td>
                                                 <span class="table-role role-technical">
                                                     @user.Role
@@ -317,520 +396,791 @@
                                         </td>
                                     </tr>
                                 }
+
                             </tbody>
+
                         </table>
+
                     </div>
                 </div>
             }
+
         </section>
 
     </main>
+
 </div>
 
+
+
+
+                                        
+<!-- MANAGER PROFILE POPUP -->
+@if (ShowProfile)
+{
+    <div class="profile-overlay" @onclick="CloseManagerProfile">
+
+        <div class="profile-modal"
+             @onclick:stopPropagation="true">
+
+            <div class="profile-modal-header">
+
+                <div>
+                    <span class="profile-label">ACCOUNT INFORMATION</span>
+                    <h3>Manager Profile</h3>
+                </div>
+
+                <button class="profile-close"
+                        @onclick="CloseManagerProfile">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+
+            </div>
+
+            <div class="profile-avatar-section">
+
+                <div class="large-profile-avatar">
+                    @ManagerInitial
+                </div>
+
+                <h4>@Session.Name</h4>
+
+                <span class="profile-role">
+                    <i class="bi bi-shield-check"></i>
+                    @Session.Role
+                </span>
+
+            </div>
+
+            <div class="profile-details">
+
+                <div class="profile-detail-item">
+                    <div class="detail-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+
+                    <div>
+                        <small>Manager ID</small>
+                        <strong>#@Session.UserId</strong>
+                    </div>
+                </div>
+
+                <div class="profile-detail-item">
+                    <div class="detail-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div>
+                        <small>Full Name</small>
+                        <strong>@Session.Name</strong>
+                    </div>
+                </div>
+
+                <div class="profile-detail-item">
+                    <div class="detail-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+
+                    <div>
+                        <small>Email Address</small>
+                        <strong>@Session.Email</strong>
+                    </div>
+                </div>
+
+                <div class="profile-detail-item">
+                    <div class="detail-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+
+                    <div>
+                        <small>Account Role</small>
+                        <strong>@Session.Role</strong>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="profile-footer">
+
+                <button class="profile-done-button"
+                        @onclick="CloseManagerProfile">
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
 <style>
-    
-    .manager-dashboard {
-        display: flex;
-        min-height: 100vh;
-        background: #f4f6fb;
-        color: #263247;
-        font-family: 'Segoe UI', sans-serif;
+
+/* MANAGER PROFILE POPUP */
+
+.profile-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 25, 45, .65);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 15px;
+}
+
+.profile-modal {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: profileShow .25s ease;
+}
+
+@@keyframes profileShow {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
     }
 
-    /* SIDEBAR */
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 25px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.profile-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #4776e6;
+}
+
+.profile-modal-header h3 {
+    margin: 5px 0 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: #263247;
+}
+
+.profile-close {
+    border: none;
+    background: #f1f3f8;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    color: #536078;
+    cursor: pointer;
+}
+
+.profile-close:hover {
+    background: #ffe8e8;
+    color: #e34c4c;
+}
+
+.profile-avatar-section {
+    text-align: center;
+    padding: 28px 20px;
+    background: linear-gradient(120deg, #f2f5ff, #edf3ff);
+}
+
+.large-profile-avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3459a9, #6589e5);
+    color: white;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 13px;
+    font-size: 34px;
+    font-weight: 700;
+    box-shadow: 0 5px 15px rgba(52,89,169,.2);
+}
+
+.profile-avatar-section h4 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #263247;
+    margin-bottom: 10px;
+}
+
+.profile-role {
+    display: inline-block;
+    background: #e5edff;
+    color: #3865c7;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.profile-details {
+    padding: 20px 25px;
+}
+
+.profile-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.profile-detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 10px;
+    background: #edf2ff;
+    color: #4776e6;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+}
+
+.profile-detail-item small {
+    display: block;
+    color: #929daf;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.profile-detail-item strong {
+    display: block;
+    color: #263247;
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.profile-footer {
+    padding: 15px 25px 22px;
+}
+
+.profile-done-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: #4776e6;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.profile-done-button:hover {
+    background: #3459a9;
+}
+
+/* RESPONSIVE PROFILE */
+
+@@media (max-width: 480px) {
+
+    .profile-modal {
+        max-width: 100%;
+    }
+
+    .profile-modal-header {
+        padding: 18px;
+    }
+
+    .profile-details {
+        padding: 15px 18px;
+    }
+
+    .profile-footer {
+        padding: 12px 18px 18px;
+    }
+
+}
+
+/* YOUR EXISTING DASHBOARD CSS */
+
+.manager-dashboard {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6fb;
+    color: #263247;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.dashboard-sidebar {
+    width: 255px;
+    min-width: 255px;
+    background: #17243b;
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 30px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: #4776e6;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.sidebar-brand h4 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.sidebar-brand small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 10px;
+    background: #23334e;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.profile-avatar, .topbar-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #4776e6;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.sidebar-profile strong {
+    display: block;
+    font-size: 13px;
+}
+
+.sidebar-profile small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-heading {
+    font-size: 10px;
+    font-weight: 700;
+    color: #8292aa;
+    letter-spacing: 1px;
+    padding: 12px 10px;
+}
+
+.sidebar-link {
+    color: #c4cede;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 5px;
+    transition: .2s;
+}
+
+.sidebar-link i {
+    font-size: 17px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: #344b70;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+.logout-button {
+    width: 100%;
+    padding: 12px;
+    background: #3a2935;
+    color: #ffb8bd;
+    border: none;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #653442;
+}
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px 35px;
+}
+
+.dashboard-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.dashboard-topbar h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dashboard-topbar p {
+    color: #8490a2;
+    font-size: 13px;
+    margin: 0;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.role-badge {
+    background: #e8efff;
+    color: #3865c7;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.welcome-banner {
+    background: linear-gradient(110deg, #3459a9, #6589e5);
+    padding: 30px;
+    border-radius: 16px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.welcome-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #d5e2ff;
+}
+
+.welcome-banner h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.welcome-banner p {
+    font-size: 13px;
+    color: #e0e9ff;
+    margin: 0;
+}
+
+.banner-icon {
+    font-size: 75px;
+    opacity: .25;
+    padding: 0 25px;
+}
+
+.dashboard-section {
+    margin-top: 25px;
+}
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.section-heading h4 {
+    font-weight: 700;
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: #8a95a7;
+    font-size: 12px;
+    margin: 0;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    padding: 23px;
+    border-radius: 13px;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #778398;
+    font-weight: 600;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.stat-blue {
+    background: #e9efff;
+    color: #4776e6;
+}
+
+.stat-green {
+    background: #e3f7ee;
+    color: #20a36b;
+}
+
+.stat-orange {
+    background: #fff0dc;
+    color: #e99a2b;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    font-weight: 750;
+    margin: 15px 0 4px;
+}
+
+.stat-card small {
+    color: #9aa4b3;
+    font-size: 11px;
+}
+
+.data-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.data-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.data-card-header h5 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.data-card-header small {
+    font-size: 11px;
+    color: #929daf;
+}
+
+.count-badge {
+    background: #edf2ff;
+    color: #4776e6;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.custom-table {
+    margin: 0;
+    font-size: 12px;
+}
+
+.custom-table thead th {
+    background: #f7f9fc;
+    color: #8490a2;
+    font-size: 10px;
+    letter-spacing: .5px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.custom-table tbody td {
+    padding: 15px 18px;
+    vertical-align: middle;
+    color: #596579;
+}
+
+.table-role {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.role-hr {
+    background: #e8efff;
+    color: #4776e6;
+}
+
+.role-technical {
+    background: #e3f7ee;
+    color: #20a36b;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 30px !important;
+    color: #929daf !important;
+}
+
+.empty-state i {
+    font-size: 30px;
+}
+
+.empty-state p {
+    margin: 8px 0 0;
+}
+
+.loading-card {
+    background: white;
+    border-radius: 13px;
+    padding: 35px;
+    text-align: center;
+}
+
+.loading-card p {
+    margin-top: 12px;
+    color: #8490a2;
+    font-size: 13px;
+}
+
+@@media (max-width: 992px) {
     .dashboard-sidebar {
-        width: 255px;
-        min-width: 255px;
-        background: #17243b;
-        color: white;
-        padding: 25px 16px;
-        display: flex;
-        flex-direction: column;
+        width: 210px;
+        min-width: 210px;
+    }
+
+    .dashboard-main {
+        padding: 20px;
+    }
+}
+
+@@media (max-width: 768px) {
+    .manager-dashboard {
+        display: block;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+        min-width: 100%;
+        padding: 15px;
+    }
+
+    .sidebar-profile,
+    .sidebar-heading,
+    .sidebar-bottom {
+        display: none;
     }
 
     .sidebar-brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 0 8px 30px;
-    }
-
-    .brand-icon {
-        width: 43px;
-        height: 43px;
-        background: #4776e6;
-        border-radius: 12px;
-        display: grid;
-        place-items: center;
-        font-size: 22px;
-    }
-
-    .sidebar-brand h4 {
-        font-size: 19px;
-        margin: 0;
-        font-weight: 700;
-    }
-
-    .sidebar-brand small {
-        color: #aab7ca;
-        font-size: 11px;
-    }
-
-    .sidebar-profile {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 17px 10px;
-        background: #23334e;
-        border-radius: 12px;
-        margin-bottom: 25px;
-    }
-
-    .profile-avatar, .topbar-avatar {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        background: #4776e6;
-        display: grid;
-        place-items: center;
-        color: white;
-        font-weight: 700;
-        font-size: 18px;
-    }
-
-    .sidebar-profile strong {
-        display: block;
-        font-size: 13px;
-    }
-
-    .sidebar-profile small {
-        color: #aab7ca;
-        font-size: 11px;
-    }
-
-    .sidebar-heading {
-        font-size: 10px;
-        font-weight: 700;
-        color: #8292aa;
-        letter-spacing: 1px;
-        padding: 12px 10px;
+        padding-bottom: 15px;
     }
 
     .sidebar-link {
-        color: #c4cede;
-        text-decoration: none;
-        padding: 12px;
-        border-radius: 9px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 13px;
-        margin-bottom: 5px;
-        transition: .2s;
+        display: inline-flex;
+        margin: 3px;
+        padding: 9px;
+        font-size: 11px;
     }
 
-        .sidebar-link i {
-            font-size: 17px;
-        }
-
-        .sidebar-link:hover, .sidebar-link.active {
-            background: #344b70;
-            color: white;
-        }
-
-    .sidebar-bottom {
-        margin-top: auto;
-        padding-top: 30px;
-    }
-
-    .logout-button {
-        width: 100%;
-        padding: 12px;
-        background: #3a2935;
-        color: #ffb8bd;
-        border: none;
-        border-radius: 9px;
-        text-align: left;
-    }
-
-        .logout-button:hover {
-            background: #653442;
-        }
-
-    /* MAIN */
     .dashboard-main {
-        flex: 1;
-        min-width: 0;
-        padding: 25px 35px;
+        padding: 18px 14px;
     }
 
-    .dashboard-topbar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 25px;
+    .dashboard-topbar h2 {
+        font-size: 20px;
     }
 
-        .dashboard-topbar h2 {
-            font-size: 25px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .dashboard-topbar p {
-            color: #8490a2;
-            font-size: 13px;
-            margin: 0;
-        }
-
-    .topbar-right {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .role-badge {
-        background: #e8efff;
-        color: #3865c7;
-        padding: 9px 14px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-
-    /* BANNER */
     .welcome-banner {
-        background: linear-gradient(110deg, #3459a9, #6589e5);
-        padding: 30px;
-        border-radius: 16px;
-        color: white;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 30px;
-    }
-
-    .welcome-label {
-        font-size: 10px;
-        letter-spacing: 2px;
-        color: #d5e2ff;
+        padding: 22px;
     }
 
     .welcome-banner h2 {
-        font-size: 25px;
-        font-weight: 700;
-        margin: 12px 0;
-    }
-
-    .welcome-banner p {
-        font-size: 13px;
-        color: #e0e9ff;
-        margin: 0;
+        font-size: 20px;
     }
 
     .banner-icon {
-        font-size: 75px;
-        opacity: .25;
-        padding: 0 25px;
-    }
-
-    /* SECTIONS */
-    .dashboard-section {
-        margin-top: 25px;
-    }
-
-    .section-heading {
-        margin-bottom: 18px;
-    }
-
-        .section-heading h4 {
-            font-weight: 700;
-            font-size: 19px;
-            margin-bottom: 5px;
-        }
-
-        .section-heading p {
-            color: #8a95a7;
-            font-size: 12px;
-            margin: 0;
-        }
-
-    /* ACTION CARDS */
-    .action-card {
-        background: white;
-        padding: 22px;
-        border-radius: 13px;
-        height: 100%;
-        border: 1px solid #edf0f5;
-        transition: .25s;
-    }
-
-        .action-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(30, 50, 90, .09);
-        }
-
-    .action-icon, .stat-icon {
-        width: 45px;
-        height: 45px;
-        border-radius: 11px;
-        display: grid;
-        place-items: center;
-        font-size: 21px;
-    }
-
-    .action-blue .action-icon, .stat-blue {
-        background: #e9efff;
-        color: #4776e6;
-    }
-
-    .action-green .action-icon, .stat-green {
-        background: #e3f7ee;
-        color: #20a36b;
-    }
-
-    .action-orange .action-icon, .stat-orange {
-        background: #fff0dc;
-        color: #e99a2b;
-    }
-
-    .action-purple .action-icon {
-        background: #f0e9ff;
-        color: #9060d5;
-    }
-
-    .action-card h5 {
-        margin-top: 18px;
-        font-size: 15px;
-        font-weight: 700;
-    }
-
-    .action-card p {
-        color: #8792a4;
-        font-size: 12px;
-        min-height: 36px;
-    }
-
-    .action-card button {
-        border: none;
-        background: transparent;
-        color: #4776e6;
-        font-size: 12px;
-        font-weight: 700;
+        font-size: 45px;
         padding: 0;
     }
 
-    /* STATISTICS */
-    .stat-card {
-        background: white;
-        border: 1px solid #edf0f5;
-        padding: 23px;
-        border-radius: 13px;
+    .topbar-avatar {
+        display: none;
+    }
+}
+
+@@media (max-width: 400px) {
+    .role-badge {
+        display: none;
     }
 
-    .stat-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        font-size: 12px;
-        color: #778398;
-        font-weight: 600;
+    .banner-icon {
+        display: none;
     }
-
-    .stat-card h2 {
-        font-size: 30px;
-        font-weight: 750;
-        margin: 15px 0 4px;
-    }
-
-    .stat-card small {
-        color: #9aa4b3;
-        font-size: 11px;
-    }
-
-    /* TABLES */
-    .data-card {
-        background: white;
-        border: 1px solid #edf0f5;
-        border-radius: 13px;
-        overflow: hidden;
-    }
-
-    .data-card-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 20px;
-        border-bottom: 1px solid #edf0f5;
-    }
-
-        .data-card-header h5 {
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .data-card-header small {
-            font-size: 11px;
-            color: #929daf;
-        }
-
-    .count-badge {
-        background: #edf2ff;
-        color: #4776e6;
-        padding: 7px 12px;
-        border-radius: 20px;
-        font-size: 11px;
-        font-weight: 600;
-    }
-
-    .custom-table {
-        margin: 0;
-        font-size: 12px;
-    }
-
-        .custom-table thead th {
-            background: #f7f9fc;
-            color: #8490a2;
-            font-size: 10px;
-            letter-spacing: .5px;
-            padding: 14px 18px;
-            border-bottom: 1px solid #edf0f5;
-        }
-
-        .custom-table tbody td {
-            padding: 15px 18px;
-            vertical-align: middle;
-            color: #596579;
-        }
-
-    .table-role {
-        padding: 6px 11px;
-        border-radius: 20px;
-        font-size: 10px;
-        font-weight: 700;
-    }
-
-    .role-hr {
-        background: #e8efff;
-        color: #4776e6;
-    }
-
-    .role-technical {
-        background: #e3f7ee;
-        color: #20a36b;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 30px !important;
-        color: #929daf !important;
-    }
-
-        .empty-state i {
-            font-size: 30px;
-        }
-
-        .empty-state p {
-            margin: 8px 0 0;
-        }
-
-    .loading-card {
-        background: white;
-        border-radius: 13px;
-        padding: 35px;
-        text-align: center;
-    }
-
-        .loading-card p {
-            margin-top: 12px;
-            color: #8490a2;
-            font-size: 13px;
-        }
-
-    /* RESPONSIVE */
-    @@media (max-width: 992px) {
-        .dashboard-sidebar {
-            width: 210px;
-            min-width: 210px;
-        }
-
-        .dashboard-main {
-            padding: 20px;
-        }
-    }
-
-    @@media (max-width: 768px) {
-        .manager-dashboard {
-            display: block;
-        }
-
-        .dashboard-sidebar {
-            width: 100%;
-            min-width: 100%;
-            padding: 15px;
-        }
-
-        .sidebar-profile, .sidebar-heading, .sidebar-bottom {
-            display: none;
-        }
-
-        .sidebar-brand {
-            padding-bottom: 15px;
-        }
-
-        .sidebar-link {
-            display: inline-flex;
-            margin: 3px;
-            padding: 9px;
-            font-size: 11px;
-        }
-
-        .dashboard-main {
-            padding: 18px 14px;
-        }
-
-        .dashboard-topbar h2 {
-            font-size: 20px;
-        }
-
-        .welcome-banner {
-            padding: 22px;
-        }
-
-            .welcome-banner h2 {
-                font-size: 20px;
-            }
-
-        .banner-icon {
-            font-size: 45px;
-            padding: 0;
-        }
-
-        .topbar-avatar {
-            display: none;
-        }
-    }
-
-    @@media (max-width: 400px) {
-        .role-badge {
-            display: none;
-        }
-
-        .banner-icon {
-            display: none;
-        }
-    }
+}
 
 </style>
 
-
 @code {
+
     private ManagerDashboardModel? Dashboard;
 
     private bool IsLoading = true;
 
     private string ErrorMessage = string.Empty;
+
+    // Manager profile popup visibility
+    private bool ShowProfile = false;
+
+    // Manager initial
+    private string ManagerInitial =>
+        !string.IsNullOrWhiteSpace(Session.Name)
+            ? Session.Name.Substring(0, 1).ToUpper()
+            : "M";
 
     protected override async Task OnInitializedAsync()
     {
@@ -845,6 +1195,18 @@
         }
 
         await LoadDashboard();
+    }
+
+    // OPEN PROFILE
+    private void ShowManagerProfile()
+    {
+        ShowProfile = true;
+    }
+
+    // CLOSE PROFILE
+    private void CloseManagerProfile()
+    {
+        ShowProfile = false;
     }
 
     private async Task LoadDashboard()
@@ -875,37 +1237,10 @@
         }
     }
 
-    private void ApplyLeave()
-    {
-        Navigation.NavigateTo("/apply-leave");
-    }
-
-    private void ViewMyLeaves()
-    {
-        Navigation.NavigateTo("/my-leaves");
-    }
-
-    private void CreateHR()
-    {
-        Navigation.NavigateTo("/create-hr");
-    }
-
-    private void CreateTechnical()
-    {
-        Navigation.NavigateTo("/create-technical");
-    }
-
-    private void OpenPendingLeaves()
-    {
-        Navigation.NavigateTo("/manage-leaves");
-    }
-
     private void Logout()
     {
         Session.Logout();
         Navigation.NavigateTo("/manager-login");
     }
+
 }
-
-
-

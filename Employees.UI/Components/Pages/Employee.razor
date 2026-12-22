@@ -23,7 +23,8 @@
             <span>Employee<span class="brand-light">Hub</span></span>
         </div>
 
-        <div class="profile">
+        <div class="profile profile-click" @onclick="ToggleProfile">
+
             <div class="avatar">
                 @(string.IsNullOrWhiteSpace(UserSession.Name)
                     ? "U"
@@ -34,7 +35,70 @@
                 <strong>@UserSession.Name</strong>
                 <small>@UserSession.Role</small>
             </div>
+
+            <i class="bi bi-chevron-down ms-auto"></i>
+
         </div>
+
+        @if (showProfile)
+        {
+            <div class="profile-overlay" @onclick="CloseProfile">
+
+                <div class="profile-popup"
+                     @onclick:stopPropagation="true">
+
+                    <div class="popup-header">
+
+                        <div class="popup-avatar">
+                            @(string.IsNullOrWhiteSpace(UserSession.Name)
+                                ? "U"
+                                : UserSession.Name.Substring(0, 1).ToUpper())
+                        </div>
+
+                        <button class="close-profile"
+                                @onclick="CloseProfile">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+
+                        <h4>@UserSession.Name</h4>
+
+                        <span>@UserSession.Role Profile</span>
+
+                    </div>
+
+                    <div class="popup-body">
+
+                        <div class="profile-detail">
+                            <i class="bi bi-person"></i>
+                            <div>
+                                <small>Full Name</small>
+                                <strong>@UserSession.Name</strong>
+                            </div>
+                        </div>
+
+                        <div class="profile-detail">
+                            <i class="bi bi-envelope"></i>
+                            <div>
+                                <small>Email Address</small>
+                                <strong>@UserSession.Email</strong>
+                            </div>
+                        </div>
+
+                        <div class="profile-detail">
+                            <i class="bi bi-shield-check"></i>
+                            <div>
+                                <small>Role</small>
+                                <strong>@UserSession.Role</strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
 
         <div class="sidebar-label">MAIN MENU</div>
 
@@ -121,9 +185,9 @@
                         <span>Departments</span>
                         <h3>
                             @(
-                                                    employees?.Select(x => x.Team)
-                                                                        .Where(x => !string.IsNullOrWhiteSpace(x))
-                                                                        .Distinct().Count() ?? 0
+                             employees?.Select(x => x.Team)
+                             .Where(x => !string.IsNullOrWhiteSpace(x))
+                             .Distinct().Count() ?? 0
                                         )
                                     </h3>
                                 </div>
@@ -334,9 +398,9 @@
                                             <div class="employee-info">
                                                 <div class="employee-avatar">
                                                     @(
-                                                                                            string.IsNullOrWhiteSpace(item.Name)
-                                                                                                                                ? "U"
-                                                                                                                                : item.Name.Substring(0, 1).ToUpper()
+                                                       string.IsNullOrWhiteSpace(item.Name)
+                                                       ? "U"
+                                                      : item.Name.Substring(0, 1).ToUpper()
                                                                 )
                                                             </div>
 
@@ -834,6 +898,161 @@
 
         .table-responsive {
             font-size: 12px;
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    /* CLICKABLE PROFILE */
+
+    .profile-click {
+        cursor: pointer;
+    }
+
+        .profile-click:hover {
+            opacity: .85;
+        }
+
+    /* CENTERED OVERLAY */
+
+    .profile-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 30, 50, .50);
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 15px;
+    }
+
+    /* PROFILE POPUP */
+
+    .profile-popup {
+        width: 420px;
+        max-width: 100%;
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(0,0,0,.2);
+        animation: profileShow .25s ease;
+    }
+
+    /* HEADER */
+
+    .popup-header {
+        background: linear-gradient(120deg, #3459a9, #6589e5);
+        color: white;
+        text-align: center;
+        padding: 30px 20px;
+        position: relative;
+    }
+
+    .popup-avatar {
+        width: 75px;
+        height: 75px;
+        background: white;
+        color: #4776e6;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 auto 12px;
+    }
+
+    .popup-header h4 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .popup-header span {
+        font-size: 12px;
+        opacity: .9;
+    }
+
+    /* CLOSE */
+
+    .close-profile {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    /* PROFILE DETAILS */
+
+    .popup-body {
+        padding: 22px;
+    }
+
+    .profile-detail {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 5px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+        .profile-detail:last-child {
+            border-bottom: none;
+        }
+
+        .profile-detail > i {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #eaf2ff;
+            color: #4776e6;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .profile-detail div {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .profile-detail small {
+            color: #8995a7;
+            font-size: 11px;
+        }
+
+        .profile-detail strong {
+            color: #203958;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+    /* ANIMATION */
+
+    @@keyframes profileShow {
+        from {
+            opacity: 0;
+            transform: translateY(15px) scale(.96);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
         }
     }
 
