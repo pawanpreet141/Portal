@@ -102,7 +102,7 @@
             <div class="sidebar-heading">MY ACCOUNT</div>
 
             <!-- SALES MANAGEMENT -->
-            <a href="/sales/my-target" class="employee-nav">
+           @*  <a href="/sales/my-target" class="employee-nav">
                 <i class="bi bi-graph-up-arrow"></i>
                 My Sales Target
             </a>
@@ -127,7 +127,53 @@
                     <i class="bi bi-box-arrow-left"></i>
                     Logout
                 </button>
+            </div> *@
+
+            <!-- SALES MANAGEMENT: SALES EMPLOYEES ONLY -->
+            <!-- SALES MANAGEMENT: ONLY FOR SALES EMPLOYEES -->
+            @if (IsSalesEmployee)
+            {
+                <div class="sidebar-heading">SALES MANAGEMENT</div>
+
+                <a href="/sales/my-target" class="employee-nav">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    My Sales Target
+                </a>
+
+                <a href="/sales/submit" class="employee-nav">
+                    <i class="bi bi-cart-check"></i>
+                    Submit Sales
+                </a>
+
+                <a href="/sales/my-incentive" class="employee-nav">
+                    <i class="bi bi-cash-stack"></i>
+                    My Incentives
+                </a>
+
+                <a href="/sales/my-history" class="employee-nav">
+                    <i class="bi bi-clock-history"></i>
+                    My Sales History
+                </a>
+            }
+
+
+            <div class="sidebar-bottom">
+                <button class="employee-logout" @onclick="Logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    Logout
+                </button>
             </div>
+
+
+
+
+
+
+
+
+
+
+
 
         </aside>
 
@@ -148,12 +194,6 @@
                         Employee
                     </span>
 
-@*                     <div class="header-avatar">
-                        @((UserSession.Name?.Length > 0)
-                            ? UserSession.Name.Substring(0, 1).ToUpper()
-                            : "E")
-                    </div> *@
-
                     <div class="header-avatar profile-click"
                          @onclick="ToggleProfile">
 
@@ -162,12 +202,6 @@
                             : "E")
 
                     </div>
-
-
-
-
-
-
 
                 </div>
 
@@ -356,25 +390,6 @@
 
                 </div>
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             <!-- FOOTER -->
             <footer class="employee-footer">
@@ -1254,5 +1269,17 @@
     {
         showProfile = false;
     }
+
+    private bool IsSalesEmployee =>
+    string.Equals(
+        UserSession.Role?.Trim(),
+        "Sales",
+        StringComparison.OrdinalIgnoreCase)
+    ||
+    string.Equals(
+        UserSession.Department?.Trim(),
+        "Sales",
+        StringComparison.OrdinalIgnoreCase);
+
 
 }
