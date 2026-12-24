@@ -1,4 +1,4 @@
-﻿@page "/sales/manage-records"
+﻿@* @page "/sales/manage-records"
 @layout Employees.UI.Components.Layout.Layout
 @rendermode InteractiveServer
 
@@ -233,3 +233,1074 @@
     }
 }
 
+ *@
+
+
+            
+@page "/sales/manage-records"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Manager")]
+
+@inject SalesService SalesService
+@inject NavigationManager Navigation
+@inject UserSession Session
+
+<PageTitle>Manage Sales Records</PageTitle>
+
+<div class="manager-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </div>
+
+            <div>
+                <h4>EMS Portal</h4>
+                <small>Management System</small>
+            </div>
+        </div>
+
+        <!-- MANAGER PROFILE -->
+        <div class="sidebar-profile">
+
+            <div class="profile-avatar">
+                @ManagerInitial
+            </div>
+
+            <div>
+                <strong>@Session.Name</strong>
+                <small>Manager</small>
+            </div>
+
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a class="sidebar-link" href="/manager-dashboard">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        <a class="sidebar-link" href="/apply-leave">
+            <i class="bi bi-calendar-plus"></i>
+            Apply Leave
+        </a>
+
+        <a class="sidebar-link" href="/my-leaves">
+            <i class="bi bi-calendar-check"></i>
+            My Leaves
+        </a>
+
+        <a class="sidebar-link" href="/manage-leaves">
+            <i class="bi bi-calendar-event"></i>
+            Pending Leaves
+        </a>
+
+        <div class="sidebar-heading">ACCOUNT MANAGEMENT</div>
+
+        <a class="sidebar-link" href="/create-hr">
+            <i class="bi bi-people"></i>
+            Create HR
+        </a>
+
+        <a class="sidebar-link" href="/create-technical">
+            <i class="bi bi-person-gear"></i>
+            Create Technical
+        </a>
+
+        <a class="sidebar-link" href="/sales/assign-target">
+            <i class="bi bi-bullseye"></i>
+            Assign Sales Target
+        </a>
+
+        <a class="sidebar-link active" href="/sales/manage-records">
+            <i class="bi bi-cart-check"></i>
+            Manage Sales Records
+        </a>
+
+        <a class="sidebar-link" href="/sales/manage-incentives">
+            <i class="bi bi-cash-stack"></i>
+            Manage Incentives
+        </a>
+
+        <a class="sidebar-link" href="/sales/verify-sales">
+            <i class="bi bi-clipboard-check"></i>
+            Verify Sales
+        </a>
+
+        <a class="sidebar-link" href="/sales/dashboard">
+            <i class="bi bi-graph-up-arrow"></i>
+            Sales Dashboard
+        </a>
+
+        <!-- LOGOUT -->
+        <div class="sidebar-bottom">
+
+            <button class="logout-button" @onclick="Logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOP HEADER -->
+        <header class="dashboard-topbar">
+
+            <div>
+                <h2>Manage Sales Records</h2>
+
+                <p>
+                    Welcome back, @Session.Name!
+                    Review and manage employee sales submissions.
+                </p>
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="role-badge">
+                    <i class="bi bi-shield-check"></i>
+                    Manager
+                </span>
+
+                <div class="topbar-avatar">
+                    @ManagerInitial
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+
+            <div>
+
+                <span class="welcome-label">
+                    SALES MANAGEMENT
+                </span>
+
+                <h2>Manage Sales Records</h2>
+
+                <p>
+                    Review pending sales submissions,
+                    verify employee sales and manage approvals.
+                </p>
+
+            </div>
+
+            <div class="banner-icon">
+                <i class="bi bi-cart-check"></i>
+            </div>
+
+        </section>
+
+        <!-- SALES RECORD SECTION -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h4>Pending Sales Records</h4>
+
+                    <p>
+                        Review, approve or reject submitted sales records.
+                    </p>
+                </div>
+
+                <button class="btn btn-outline-primary refresh-button"
+                        @onclick="LoadPendingSales"
+                        disabled="@loading">
+
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+
+                </button>
+
+            </div>
+
+            <!-- SUCCESS / ERROR MESSAGE -->
+            @if (!string.IsNullOrWhiteSpace(message))
+            {
+                <div class="alert @(success ? "alert-success" : "alert-danger")">
+                    @message
+                </div>
+            }
+
+            <!-- LOADING -->
+            @if (loading)
+            {
+                <div class="loading-card">
+
+                    <div class="spinner-border text-primary"></div>
+
+                    <p>Loading pending sales...</p>
+
+                </div>
+            }
+
+            <!-- EMPTY RECORDS -->
+           @*  else if (records.Count == 0)
+            {
+            <div class="empty-card">
+
+                <i class="bi bi-inbox"></i>
+
+                <h5>No Pending Sales Records</h5>
+
+                <p>
+                    There are currently no pending sales records to review.
+                </p>
+
+            </div>
+            } *@
+
+
+
+
+
+            <!-- EMPTY RECORDS -->
+            @if (!loading && records.Count == 0)
+            {
+                <div class="empty-card">
+                    <i class="bi bi-inbox"></i>
+
+                    <h5>No Pending Sales Records</h5>
+
+                    <p>
+                        There are currently no pending sales records to review.
+                    </p>
+                </div>
+            }
+
+            <!-- SALES RECORDS TABLE -->
+           @*  @if (!loading && records.Count > 0)
+            {
+                <div class="data-card">
+
+                    <div class="data-card-header">
+                        <div>
+                            <h5>
+                                <i class="bi bi-cart-check text-primary me-2"></i>
+                                Pending Sales Records
+                            </h5>
+
+                            <small>Review employee sales submissions</small>
+                        </div>
+
+                        <span class="count-badge">
+                            @records.Count Records
+                        </span>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table custom-table table-hover align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>RECORD ID</th>
+                                    <th>EMPLOYEE</th>
+                                    <th>TARGET ID</th>
+                                    <th>SALES AMOUNT</th>
+                                    <th>DESCRIPTION</th>
+                                    <th>SALE DATE</th>
+                                    <th>REMARKS</th>
+                                    <th>ACTIONS</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @foreach (var record in records)
+                                {
+                                    <tr @key="record.Id">
+                                        <td>#@record.Id</td>
+
+                                        <td>
+                                            <strong>@record.EmployeeName</strong>
+                                            <small class="d-block text-muted">
+                                                ID: @record.EmployeeId
+                                            </small>
+                                        </td>
+
+                                        <td>@record.SalesTargetId</td>
+
+                                        <td class="text-success fw-bold">
+                                            ₹@record.SalesAmount.ToString("N2")
+                                        </td>
+
+                                        <td>@(record.Description ?? "-")</td>
+
+                                        <td>
+                                            @record.SaleDate.ToLocalTime().ToString("dd MMM yyyy")
+                                        </td>
+
+                                        <td style="min-width:180px">
+                                            <input class="form-control form-control-sm"
+                                                   placeholder="Enter remarks"
+                                                   @bind="remarks[record.Id]" />
+                                        </td>
+
+                                        <td style="min-width:190px">
+                                            <button class="btn btn-success btn-sm me-1"
+                                                    disabled="@submitting"
+                                                    @onclick="() => VerifySale(record.Id, true)">
+                                                Approve
+                                            </button>
+
+                                            <button class="btn btn-danger btn-sm"
+                                                    disabled="@submitting"
+                                                    @onclick="() => VerifySale(record.Id, false)">
+                                                Reject
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </div>
+            } *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            <!-- SALES RECORDS TABLE -->
+          @*   <div class="data-card">
+
+                <div class="data-card-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-cart-check text-primary me-2"></i>
+                            Pending Sales Records
+                        </h5>
+
+                        <small>
+                            Review employee sales submissions
+                        </small>
+                    </div>
+
+                    <span class="count-badge">
+                        @records.Count Records
+                    </span>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table custom-table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>RECORD ID</th>
+                                <th>EMPLOYEE</th>
+                                <th>TARGET ID</th>
+                                <th>SALES AMOUNT</th>
+                                <th>DESCRIPTION</th>
+                                <th>SALE DATE</th>
+                                <th>REMARKS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var record in records)
+                            {
+                                <tr @key="record.Id">
+
+                                    <td>
+                                        <strong>#@record.Id</strong>
+                                    </td>
+
+                                    <td>
+                                        <strong>@record.EmployeeName</strong>
+
+                                        <small class="d-block text-muted">
+                                            ID: @record.EmployeeId
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        @record.SalesTargetId
+                                    </td>
+
+                                    <td class="text-success fw-bold">
+                                        ₹@record.SalesAmount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @(record.Description ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @record.SaleDate.ToLocalTime()
+                                        .ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td style="min-width:180px">
+
+                                        <input class="form-control form-control-sm"
+                                               placeholder="Enter remarks"
+                                               @bind="remarks[record.Id]" />
+
+                                    </td>
+
+                                    <td style="min-width:190px">
+
+                                        <button class="btn btn-success btn-sm me-1"
+                                                disabled="@submitting"
+                                                @onclick="() => VerifySale(record.Id, true)">
+
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Approve
+
+                                        </button>
+
+                                        <button class="btn btn-danger btn-sm"
+                                                disabled="@submitting"
+                                                @onclick="() => VerifySale(record.Id, false)">
+
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Reject
+
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+            } *@
+
+        </section>
+
+    </main>
+
+</div>
+
+<style>
+
+/* MAIN DASHBOARD */
+
+.manager-dashboard {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6fb;
+    color: #263247;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* SIDEBAR */
+
+.dashboard-sidebar {
+    width: 255px;
+    min-width: 255px;
+    background: #17243b;
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 30px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: #4776e6;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.sidebar-brand h4 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.sidebar-brand small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 10px;
+    background: #23334e;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.profile-avatar,
+.topbar-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #4776e6;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.sidebar-profile strong {
+    display: block;
+    font-size: 13px;
+}
+
+.sidebar-profile small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-heading {
+    font-size: 10px;
+    font-weight: 700;
+    color: #8292aa;
+    letter-spacing: 1px;
+    padding: 12px 10px;
+}
+
+.sidebar-link {
+    color: #c4cede;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 5px;
+    transition: .2s;
+}
+
+.sidebar-link i {
+    font-size: 17px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: #344b70;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+.logout-button {
+    width: 100%;
+    padding: 12px;
+    background: #3a2935;
+    color: #ffb8bd;
+    border: none;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #653442;
+}
+
+/* MAIN CONTENT */
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px 35px;
+}
+
+.dashboard-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.dashboard-topbar h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dashboard-topbar p {
+    color: #8490a2;
+    font-size: 13px;
+    margin: 0;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.role-badge {
+    background: #e8efff;
+    color: #3865c7;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* WELCOME BANNER */
+
+.welcome-banner {
+    background: linear-gradient(110deg, #3459a9, #6589e5);
+    padding: 30px;
+    border-radius: 16px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.welcome-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #d5e2ff;
+}
+
+.welcome-banner h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.welcome-banner p {
+    font-size: 13px;
+    color: #e0e9ff;
+    margin: 0;
+}
+
+.banner-icon {
+    font-size: 75px;
+    opacity: .25;
+    padding: 0 25px;
+}
+
+/* SECTION */
+
+.dashboard-section {
+    margin-top: 25px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.section-heading h4 {
+    font-weight: 700;
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: #8a95a7;
+    font-size: 12px;
+    margin: 0;
+}
+
+.refresh-button {
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 15px;
+}
+
+/* DATA CARD */
+
+.data-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.data-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.data-card-header h5 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.data-card-header small {
+    font-size: 11px;
+    color: #929daf;
+}
+
+.count-badge {
+    background: #edf2ff;
+    color: #4776e6;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* TABLE */
+
+.custom-table {
+    margin: 0;
+    font-size: 12px;
+}
+
+.custom-table thead th {
+    background: #f7f9fc;
+    color: #8490a2;
+    font-size: 10px;
+    letter-spacing: .5px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f5;
+    white-space: nowrap;
+}
+
+.custom-table tbody td {
+    padding: 15px 18px;
+    vertical-align: middle;
+    color: #596579;
+}
+
+.custom-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.custom-table input {
+    min-width: 150px;
+    font-size: 12px;
+    border-radius: 7px;
+}
+
+.custom-table .btn {
+    font-size: 11px;
+    border-radius: 7px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* EMPTY STATE */
+
+.empty-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-card i {
+    font-size: 45px;
+    color: #aab7ca;
+}
+
+.empty-card h5 {
+    margin-top: 15px;
+    font-weight: 700;
+    color: #34415a;
+}
+
+.empty-card p {
+    color: #929daf;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* LOADING */
+
+.loading-card {
+    background: white;
+    border-radius: 13px;
+    padding: 45px;
+    text-align: center;
+}
+
+.loading-card p {
+    margin-top: 12px;
+    color: #8490a2;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@@media (max-width: 1200px) {
+
+    .dashboard-main {
+        padding: 20px;
+    }
+
+    .custom-table {
+        min-width: 1050px;
+    }
+}
+
+@@media (max-width: 992px) {
+
+    .dashboard-sidebar {
+        width: 210px;
+        min-width: 210px;
+    }
+
+    .dashboard-main {
+        padding: 20px;
+    }
+}
+
+@@media (max-width: 768px) {
+
+    .manager-dashboard {
+        display: block;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+        min-width: 100%;
+        padding: 15px;
+    }
+
+    .sidebar-profile,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-brand {
+        padding-bottom: 15px;
+    }
+
+    .sidebar-link {
+        display: inline-flex;
+        margin: 3px;
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .dashboard-main {
+        padding: 18px 14px;
+    }
+
+    .dashboard-topbar h2 {
+        font-size: 20px;
+    }
+
+    .welcome-banner {
+        padding: 22px;
+    }
+
+    .welcome-banner h2 {
+        font-size: 20px;
+    }
+
+    .banner-icon {
+        font-size: 45px;
+        padding: 0;
+    }
+
+    .topbar-avatar {
+        display: none;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+    }
+}
+
+@@media (max-width: 400px) {
+
+    .role-badge {
+        display: none;
+    }
+
+    .banner-icon {
+        display: none;
+    }
+
+    .section-heading {
+        flex-direction: column;
+    }
+}
+
+</style>
+
+@code {
+
+    private List<PendingSalesRecordModel> records = new();
+
+    private Dictionary<int, string> remarks = new();
+
+    private bool loading = true;
+    private bool submitting;
+    private bool success;
+
+    private string message = string.Empty;
+
+    // MANAGER INITIAL
+
+    private string ManagerInitial =>
+        !string.IsNullOrWhiteSpace(Session.Name)
+            ? Session.Name.Substring(0, 1).ToUpper()
+            : "M";
+
+    // INITIALIZE
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPendingSales();
+    }
+
+    // LOAD PENDING SALES
+
+    private async Task LoadPendingSales()
+    {
+        loading = true;
+        message = string.Empty;
+
+        try
+        {
+            records = await SalesService.GetPendingSales()
+                ?? new List<PendingSalesRecordModel>();
+
+            remarks.Clear();
+
+            foreach (var record in records)
+            {
+                remarks[record.Id] = string.Empty;
+            }
+        }
+        catch (Exception ex)
+        {
+            message = "Unable to load sales records: " + ex.Message;
+            success = false;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    // APPROVE OR REJECT SALES
+
+    private async Task VerifySale(int id, bool approved)
+    {
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var request = new VerifySalesRecordRequest
+            {
+                Approved = approved,
+
+                Remarks = remarks.TryGetValue(id, out var value)
+                    ? value
+                    : string.Empty
+            };
+
+            var result = await SalesService.VerifySale(id, request);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                records.RemoveAll(x => x.Id == id);
+                remarks.Remove(id);
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+
+    // LOGOUT
+
+    private void Logout()
+    {
+        Session.Logout();
+        Navigation.NavigateTo("/manager-login");
+    }
+
+}

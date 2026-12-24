@@ -12,7 +12,108 @@
 
 <PageTitle>Submit Sales Record</PageTitle>
 
-<div class="container mt-4">
+@* <div class="container mt-4"> *@
+
+
+    <div class="employee-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="employee-sidebar">
+
+        <div class="employee-brand">
+            <div class="brand-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </div>
+            <div>
+                <h4>EMS Portal</h4>
+                <small>Employee Management</small>
+            </div>
+        </div>
+
+        <!-- CLICKABLE PROFILE -->
+        <div class="employee-profile" @onclick="ToggleProfile">
+
+            <div class="profile-avatar">
+                @(UserSession.Name?.Length > 0
+                    ? UserSession.Name.Substring(0, 1).ToUpper()
+                    : "E")
+            </div>
+
+            <div class="profile-info">
+                <strong>@UserSession.Name</strong>
+                <small>Employee</small>
+            </div>
+
+            <i class="bi bi-chevron-down ms-auto"></i>
+
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a href="/employee-dashboard" class="employee-nav">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        <a href="/apply-leave" class="employee-nav">
+            <i class="bi bi-calendar-plus"></i>
+            Apply Leave
+        </a>
+
+        <a href="/my-leaves" class="employee-nav">
+            <i class="bi bi-calendar-check"></i>
+            My Leave Requests
+        </a>
+
+        <div class="sidebar-heading">SALES MANAGEMENT</div>
+
+        <a href="/sales/my-target" class="employee-nav">
+            <i class="bi bi-graph-up-arrow"></i>
+            My Sales Target
+        </a>
+
+        <a href="/sales/submit" class="employee-nav active">
+            <i class="bi bi-cart-check"></i>
+            Submit Sales
+        </a>
+
+        <a href="/sales/my-incentive" class="employee-nav">
+            <i class="bi bi-cash-stack"></i>
+            My Incentives
+        </a>
+
+        <a href="/sales/my-history" class="employee-nav">
+            <i class="bi bi-clock-history"></i>
+            My Sales History
+        </a>
+
+        <div class="sidebar-bottom">
+            <button class="employee-logout" @onclick="Logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="employee-main">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     <div class="card shadow-sm border-0">
 
@@ -125,10 +226,106 @@
                 </EditForm>
             }
 
-        </div>
+@*         </div>
     </div>
 
+</div> *@
+
+
+
+
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PROFILE POPUP -->
+    @if (showProfile)
+    {
+        <div class="profile-overlay" @onclick="CloseProfile">
+
+            <div class="profile-popup"
+                 @onclick:stopPropagation="true">
+
+                <div class="popup-header">
+
+                    <div class="popup-avatar">
+                        @(UserSession.Name?.Length > 0
+                            ? UserSession.Name.Substring(0, 1).ToUpper()
+                            : "E")
+                    </div>
+
+                    <button class="close-profile"
+                            @onclick="CloseProfile">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+
+                    <h4>@UserSession.Name</h4>
+                    <span>Employee Profile</span>
+
+                </div>
+
+                <div class="popup-body">
+
+                    <div class="profile-detail">
+                        <i class="bi bi-person"></i>
+                        <div>
+                            <small>Full Name</small>
+                            <strong>@UserSession.Name</strong>
+                        </div>
+                    </div>
+
+                    <div class="profile-detail">
+                        <i class="bi bi-envelope"></i>
+                        <div>
+                            <small>Email Address</small>
+                            <strong>@UserSession.Email</strong>
+                        </div>
+                    </div>
+
+                    <div class="profile-detail">
+                        <i class="bi bi-shield-check"></i>
+                        <div>
+                            <small>Role</small>
+                            <strong>@UserSession.Role</strong>
+                        </div>
+                    </div>
+
+                    <div class="profile-detail">
+                        <i class="bi bi-building"></i>
+                        <div>
+                            <small>Department</small>
+                            <strong>@UserSession.Department</strong>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @code {
     private SalesTargetResponse? target;
@@ -224,5 +421,310 @@
         message = string.Empty;
         success = false;
     }
+
+
+    private bool showProfile = false;
+
+    private void ToggleProfile()
+    {
+        showProfile = !showProfile;
+    }
+
+    private void CloseProfile()
+    {
+        showProfile = false;
+    }
+
+    private void Logout()
+    {
+        UserSession.Logout();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
+
+
+
+
+<style>
+    .employee-dashboard {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6fb;
+    color: #263247;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.employee-sidebar {
+    width: 255px;
+    min-width: 255px;
+    background: #17243b;
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.employee-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 30px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: #4776e6;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.employee-brand h4 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.employee-brand small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.employee-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 10px;
+    background: #23334e;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    cursor: pointer;
+}
+
+.employee-profile:hover {
+    opacity: .85;
+}
+
+.profile-avatar, .header-avatar {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    background: #4776e6;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.profile-info strong {
+    display: block;
+    font-size: 13px;
+    color: white;
+}
+
+.profile-info small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-heading {
+    font-size: 10px;
+    font-weight: 700;
+    color: #8292aa;
+    letter-spacing: 1px;
+    padding: 12px 10px;
+}
+
+.employee-nav {
+    color: #c4cede;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 5px;
+    transition: .2s;
+}
+
+.employee-nav i {
+    font-size: 17px;
+}
+
+.employee-nav:hover,
+.employee-nav.active {
+    background: #344b70;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+.employee-logout {
+    width: 100%;
+    padding: 12px;
+    background: #3a2935;
+    color: #ffb8bd;
+    border: none;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.employee-main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px 35px;
+}
+
+/* PROFILE POPUP */
+
+.profile-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 30, 50, .45);
+    backdrop-filter: blur(3px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    padding: 15px;
+}
+
+.profile-popup {
+    width: 390px;
+    max-width: 100%;
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0,0,0,.2);
+}
+
+.popup-header {
+    background: linear-gradient(120deg, #3459a9, #6589e5);
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+    position: relative;
+}
+
+.popup-avatar {
+    width: 75px;
+    height: 75px;
+    background: white;
+    color: #4776e6;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: 700;
+    margin: 0 auto 12px;
+}
+
+.popup-header h4 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.close-profile {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.popup-body {
+    padding: 22px;
+}
+
+.profile-detail {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 5px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.profile-detail:last-child {
+    border-bottom: none;
+}
+
+.profile-detail > i {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #eaf2ff;
+    color: #4776e6;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+.profile-detail div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-detail small {
+    color: #8995a7;
+    font-size: 11px;
+}
+
+.profile-detail strong {
+    color: #203958;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* RESPONSIVE */
+
+@@media(max-width: 768px)
+
+    {
+    .employee-dashboard {
+        display: block;
+    }
+
+    .employee-sidebar {
+        width: 100%;
+        min-width: 100%;
+        padding: 15px;
+    }
+
+    .employee-nav {
+        display: inline-flex;
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .employee-main {
+        padding: 18px 14px;
+    }
+}
+</style>

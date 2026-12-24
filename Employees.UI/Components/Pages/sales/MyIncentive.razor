@@ -1,4 +1,4 @@
-﻿@page "/sales/my-incentive"
+﻿@* @page "/sales/my-incentive"
 @layout Employees.UI.Components.Layout.Layout
 @rendermode InteractiveServer
 
@@ -115,7 +115,7 @@
 
                         <span class="@GetStatusClass(incentive.Status)">
                             @* @incentive.Status *@
-                            @GetStatusName(incentive.Status)
+                          @*   @GetStatusName(incentive.Status)
                         </span>
                     </div>
                 </div>
@@ -150,8 +150,8 @@
         </div>
     }
 
-</div>
-
+</div> *@
+@* 
 @code {
 
     private int targetId;
@@ -214,4 +214,1180 @@
             _ => "badge bg-secondary fs-6"
         };
     }
+}
+ *@
+
+
+
+
+
+
+
+
+
+
+
+@page "/sales/my-incentive"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Employee,Sales")]
+
+@inject SalesService SalesService
+@inject UserSession UserSession
+@inject NavigationManager Navigation
+
+<PageTitle>My Sales Incentive</PageTitle>
+
+<div class="employee-dashboard">
+
+    @if (!UserSession.IsLoggedIn)
+    {
+        <div class="alert alert-warning m-4">
+            Please login first.
+        </div>
+    }
+    else
+    {
+        <!-- SIDEBAR -->
+        <aside class="employee-sidebar">
+
+            <div class="employee-brand">
+                <div class="brand-icon">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                </div>
+                <div>
+                    <h4>EMS Portal</h4>
+                    <small>Employee Management</small>
+                </div>
+            </div>
+
+            <div class="employee-profile profile-click"
+                 @onclick="ToggleProfile">
+
+                <div class="profile-avatar">
+                    @Initial
+                </div>
+
+                <div>
+                    <strong>@UserSession.Name</strong>
+                    <small>Employee</small>
+                </div>
+
+                <i class="bi bi-chevron-down ms-auto"></i>
+            </div>
+
+            <div class="sidebar-heading">MAIN MENU</div>
+
+            <a href="/employee-dashboard" class="employee-nav">
+                <i class="bi bi-speedometer2"></i>
+                Dashboard
+            </a>
+
+            <a href="/apply-leave" class="employee-nav">
+                <i class="bi bi-calendar-plus"></i>
+                Apply Leave
+            </a>
+
+            <a href="/my-leaves" class="employee-nav">
+                <i class="bi bi-calendar-check"></i>
+                My Leave Requests
+            </a>
+
+            <div class="sidebar-heading">MY ACCOUNT</div>
+
+            @if (IsSalesEmployee)
+            {
+                <div class="sidebar-heading">SALES MANAGEMENT</div>
+
+                <a href="/sales/my-target" class="employee-nav">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    My Sales Target
+                </a>
+
+                <a href="/sales/submit" class="employee-nav">
+                    <i class="bi bi-cart-check"></i>
+                    Submit Sales
+                </a>
+
+                <a href="/sales/my-incentive"
+                   class="employee-nav active">
+                    <i class="bi bi-cash-stack"></i>
+                    My Incentives
+                </a>
+
+                <a href="/sales/my-history" class="employee-nav">
+                    <i class="bi bi-clock-history"></i>
+                    My Sales History
+                </a>
+            }
+
+            <div class="sidebar-bottom">
+                <button class="employee-logout" @onclick="Logout">
+                    <i class="bi bi-box-arrow-left"></i>
+                    Logout
+                </button>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="employee-main">
+
+            <!-- HEADER -->
+            <header class="employee-header">
+
+                <div>
+                    <h2>My Sales Incentive</h2>
+                    <p>
+                        Welcome back, @UserSession.Name!
+                        Track your sales incentives and approval status.
+                    </p>
+                </div>
+
+                <div class="header-right">
+                    <span class="employee-role">
+                        <i class="bi bi-shield-check"></i>
+                        Employee
+                    </span>
+
+                    <div class="header-avatar profile-click"
+                         @onclick="ToggleProfile">
+                        @Initial
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- WELCOME BANNER -->
+            <section class="employee-welcome">
+
+                <div>
+                    <span class="welcome-tag">EMPLOYEE PORTAL</span>
+
+                    <h2>My Incentives</h2>
+
+                    <p>
+                        View your incentive earnings, track approval
+                        progress and check your incentive payment details.
+                    </p>
+                </div>
+
+                <div class="welcome-illustration">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+            </section>
+
+            <!-- INCENTIVE SEARCH -->
+            <section class="employee-section">
+
+                <div class="section-title">
+                    <div>
+                        <h4>View Incentive Details</h4>
+                        <p>
+                            Enter your sales target ID to view your incentive.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="incentive-search-card">
+
+                    <label class="form-label fw-bold">
+                        Sales Target ID
+                    </label>
+
+                    <div class="input-group">
+                        <InputNumber class="form-control"
+                                     @bind-Value="targetId" />
+
+                        <button class="btn btn-primary"
+                                @onclick="LoadIncentive"
+                                disabled="@loading">
+                            @if (loading)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Loading...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-search me-2"></i>
+                                <span>View Incentive</span>
+                            }
+                        </button>
+                    </div>
+
+                </div>
+
+                @if (loading)
+                {
+                    <div class="loading-card">
+                        <div class="spinner-border text-primary"></div>
+                        <p>Loading incentive details...</p>
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(message))
+                {
+                    <div class="alert alert-info mt-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        @message
+                    </div>
+                }
+                else if (incentive != null)
+                {
+                    <!-- INCENTIVE SUMMARY -->
+                    <div class="section-title mt-4">
+                        <div>
+                            <h4>Incentive Summary</h4>
+                            <p>Your sales incentive performance details.</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+
+                        <div class="col-md-4">
+                            <div class="incentive-card">
+                                <div class="incentive-icon blue">
+                                    <i class="bi bi-bullseye"></i>
+                                </div>
+                                <small>Target Amount</small>
+                                <h3>
+                                    $@incentive.TargetAmount.ToString("N2")
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="incentive-card">
+                                <div class="incentive-icon green">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+                                <small>Total Sales</small>
+                                <h3 class="text-success">
+                                    $@incentive.TotalSales.ToString("N2")
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="incentive-card">
+                                <div class="incentive-icon orange">
+                                    <i class="bi bi-plus-circle"></i>
+                                </div>
+                                <small>Extra Sales</small>
+                                <h3>
+                                    $@incentive.ExtraSales.ToString("N2")
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="incentive-card">
+                                <div class="incentive-icon purple">
+                                    <i class="bi bi-percent"></i>
+                                </div>
+                                <small>Incentive Rate</small>
+                                <h3>
+                                    @incentive.IncentiveRate.ToString("N2")
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="incentive-card">
+                                <div class="incentive-icon green">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+                                <small>Incentive Amount</small>
+                                <h3 class="text-primary">
+                                    ₹@incentive.IncentiveAmount.ToString("N2")
+                                </h3>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="incentive-card">
+                                <div class="incentive-icon blue">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <small>Approval Status</small>
+
+                                <div class="mt-3">
+                                    <span class="@GetStatusClass(incentive.Status)">
+                                        @GetStatusName(incentive.Status)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- INCENTIVE INFORMATION -->
+                    <div class="section-title mt-4">
+                        <div>
+                            <h4>Incentive Information</h4>
+                            <p>Additional incentive and approval information.</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-card">
+
+                        <div class="profile-card-header">
+                            <div class="large-avatar">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+
+                            <div>
+                                <h5>Incentive Details</h5>
+                                <span>Incentive transaction information</span>
+                            </div>
+                        </div>
+
+                        <div class="incentive-information">
+
+                            <div class="information-row">
+                                <span>Incentive ID</span>
+                                <strong>@incentive.Id</strong>
+                            </div>
+
+                            <div class="information-row">
+                                <span>Sales Target ID</span>
+                                <strong>@incentive.SalesTargetId</strong>
+                            </div>
+
+                            <div class="information-row">
+                                <span>Created Date</span>
+                                <strong>
+                                    @incentive.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                </strong>
+
+                            </div>
+
+                            <div class="information-row">
+                                <span>Approved Date</span>
+                                <strong>
+                                    @(incentive.ApprovedAt?.ToLocalTime()
+                                        .ToString("dd MMM yyyy")
+                                        ?? "Not approved yet")
+                                </strong>
+                            </div>
+
+                            <div class="information-row">
+                                <span>Current Status</span>
+                                <strong>
+                                    @GetStatusName(incentive.Status)
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </section>
+
+            @if (showProfile)
+            {
+                <div class="profile-overlay" @onclick="CloseProfile">
+
+                    <div class="profile-popup"
+                         @onclick:stopPropagation="true">
+
+                        <div class="popup-header">
+
+                            <div class="popup-avatar">
+                                @Initial
+                            </div>
+
+                            <button class="close-profile"
+                                    @onclick="CloseProfile">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+
+                            <h4>@UserSession.Name</h4>
+                            <span>Employee Profile</span>
+
+                        </div>
+
+                        <div class="popup-body">
+
+                            <div class="profile-detail">
+                                <i class="bi bi-person"></i>
+                                <div>
+                                    <small>Full Name</small>
+                                    <strong>@UserSession.Name</strong>
+                                </div>
+                            </div>
+
+                            <div class="profile-detail">
+                                <i class="bi bi-envelope"></i>
+                                <div>
+                                    <small>Email Address</small>
+                                    <strong>@UserSession.Email</strong>
+                                </div>
+                            </div>
+
+                            <div class="profile-detail">
+                                <i class="bi bi-shield-check"></i>
+                                <div>
+                                    <small>Role</small>
+                                    <strong>@UserSession.Role</strong>
+                                </div>
+                            </div>
+
+                            <div class="profile-detail">
+                                <i class="bi bi-building"></i>
+                                <div>
+                                    <small>Department</small>
+                                    <strong>@UserSession.Department</strong>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+            <!-- FOOTER -->
+            <footer class="employee-footer">
+                <span>EMS Portal</span>
+                <span>My Sales Incentives</span>
+            </footer>
+
+        </main>
+    }
+
+</div>
+
+<style>
+
+    .employee-dashboard {
+        display: flex;
+        min-height: 100vh;
+        background: #f4f6fb;
+        color: #263247;
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    /* SIDEBAR */
+
+    .employee-sidebar {
+        width: 255px;
+        min-width: 255px;
+        background: #17243b;
+        color: white;
+        padding: 25px 16px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .employee-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 8px 30px;
+    }
+
+    .brand-icon {
+        width: 43px;
+        height: 43px;
+        background: #4776e6;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+    }
+
+    .employee-brand h4 {
+        font-size: 19px;
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .employee-brand small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .employee-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 17px 10px;
+        background: #23334e;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .profile-avatar,
+    .header-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #4776e6;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .employee-profile strong {
+        display: block;
+        font-size: 13px;
+    }
+
+    .employee-profile small {
+        color: #aab7ca;
+        font-size: 11px;
+    }
+
+    .sidebar-heading {
+        font-size: 10px;
+        font-weight: 700;
+        color: #8292aa;
+        letter-spacing: 1px;
+        padding: 12px 10px;
+    }
+
+    .employee-nav {
+        color: #c4cede;
+        text-decoration: none;
+        padding: 12px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        margin-bottom: 5px;
+        transition: .2s;
+    }
+
+        .employee-nav i {
+            font-size: 17px;
+        }
+
+        .employee-nav:hover,
+        .employee-nav.active {
+            background: #344b70;
+            color: white;
+        }
+
+    .sidebar-bottom {
+        margin-top: auto;
+        padding-top: 30px;
+    }
+
+    .employee-logout {
+        width: 100%;
+        padding: 12px;
+        background: #3a2935;
+        color: #ffb8bd;
+        border: none;
+        border-radius: 9px;
+        text-align: left;
+        cursor: pointer;
+    }
+
+        .employee-logout:hover {
+            background: #653442;
+        }
+
+    /* MAIN */
+
+    .employee-main {
+        flex: 1;
+        min-width: 0;
+        padding: 25px 35px;
+    }
+
+    .employee-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+        .employee-header h2 {
+            font-size: 25px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .employee-header p {
+            color: #8490a2;
+            font-size: 13px;
+            margin: 0;
+        }
+
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .employee-role {
+        background: #e8efff;
+        color: #3865c7;
+        padding: 9px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* WELCOME */
+
+    .employee-welcome {
+        background: linear-gradient(110deg, #3459a9, #6589e5);
+        padding: 35px;
+        border-radius: 16px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .welcome-tag {
+        font-size: 10px;
+        letter-spacing: 2px;
+        color: #d5e2ff;
+    }
+
+    .employee-welcome h2 {
+        font-size: 27px;
+        font-weight: 700;
+        margin: 12px 0;
+    }
+
+    .employee-welcome p {
+        font-size: 13px;
+        color: #e0e9ff;
+        max-width: 520px;
+        margin: 0;
+    }
+
+    .welcome-illustration {
+        font-size: 90px;
+        opacity: .3;
+        padding: 0 25px;
+    }
+
+    /* SECTIONS */
+
+    .employee-section {
+        margin-top: 28px;
+    }
+
+    .section-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+        .section-title h4 {
+            font-weight: 700;
+            font-size: 19px;
+            margin-bottom: 5px;
+        }
+
+        .section-title p {
+            color: #8a95a7;
+            font-size: 12px;
+            margin: 0;
+        }
+
+    /* SEARCH */
+
+    .incentive-search-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        padding: 25px;
+        box-shadow: 0 3px 12px rgba(30,50,90,.03);
+    }
+
+        .incentive-search-card .btn {
+            background: #4776e6;
+            border-color: #4776e6;
+            padding: 10px 20px;
+        }
+
+    .loading-card {
+        text-align: center;
+        padding: 35px;
+        background: white;
+        border-radius: 13px;
+        margin-top: 20px;
+    }
+
+        .loading-card p {
+            margin-top: 12px;
+            color: #8490a2;
+            font-size: 13px;
+        }
+
+    /* INCENTIVE CARDS */
+
+    .incentive-card {
+        background: white;
+        padding: 24px;
+        height: 100%;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        transition: .2s;
+    }
+
+        .incentive-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(30,50,90,.08);
+        }
+
+    .incentive-icon {
+        width: 45px;
+        height: 45px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        font-size: 20px;
+        margin-bottom: 17px;
+    }
+
+        .incentive-icon.blue {
+            background: #e8efff;
+            color: #4776e6;
+        }
+
+        .incentive-icon.green {
+            background: #e3f7ee;
+            color: #20a36b;
+        }
+
+        .incentive-icon.orange {
+            background: #fff0df;
+            color: #e69532;
+        }
+
+        .incentive-icon.purple {
+            background: #f0eaff;
+            color: #8656d9;
+        }
+
+    .incentive-card small {
+        color: #8995a7;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .incentive-card h3 {
+        font-size: 23px;
+        font-weight: 700;
+        margin-top: 9px;
+        overflow-wrap: anywhere;
+    }
+
+    /* INFORMATION */
+
+    .profile-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        overflow: hidden;
+    }
+
+    .profile-card-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 23px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .large-avatar {
+        width: 55px;
+        height: 55px;
+        background: #e8efff;
+        color: #4776e6;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 23px;
+        font-weight: 700;
+    }
+
+    .profile-card-header h5 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .profile-card-header span {
+        color: #929daf;
+        font-size: 12px;
+    }
+
+    .incentive-information {
+        padding: 15px 24px;
+    }
+
+    .information-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+        .information-row:last-child {
+            border-bottom: none;
+        }
+
+        .information-row span {
+            color: #8995a7;
+            font-size: 13px;
+        }
+
+        .information-row strong {
+            color: #203958;
+            font-size: 13px;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+    /* PROFILE POPUP */
+
+    .profile-click {
+        cursor: pointer;
+    }
+
+    .profile-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15,30,50,.45);
+        backdrop-filter: blur(3px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 2000;
+        padding: 15px;
+    }
+
+    .profile-popup {
+        width: 390px;
+        max-width: 100%;
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 15px 45px rgba(0,0,0,.2);
+        animation: profileShow .25s ease;
+    }
+
+    .popup-header {
+        background: linear-gradient(120deg,#3459a9,#6589e5);
+        color: white;
+        text-align: center;
+        padding: 30px 20px;
+        position: relative;
+    }
+
+    .popup-avatar {
+        width: 75px;
+        height: 75px;
+        background: white;
+        color: #4776e6;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        font-weight: 700;
+        margin: 0 auto 12px;
+    }
+
+    .popup-header h4 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+    }
+
+    .popup-header span {
+        font-size: 12px;
+        opacity: .85;
+    }
+
+    .close-profile {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 18px;
+        cursor: pointer;
+    }
+
+    .popup-body {
+        padding: 22px;
+    }
+
+    .profile-detail {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 5px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+        .profile-detail:last-child {
+            border-bottom: none;
+        }
+
+        .profile-detail > i {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #eaf2ff;
+            color: #4776e6;
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .profile-detail div {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .profile-detail small {
+            color: #8995a7;
+            font-size: 11px;
+        }
+
+        .profile-detail strong {
+            color: #203958;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+    /* FOOTER */
+
+    .employee-footer {
+        display: flex;
+        justify-content: space-between;
+        padding: 25px 0 10px;
+        margin-top: 25px;
+        border-top: 1px solid #e7eaf0;
+        color: #929daf;
+        font-size: 11px;
+    }
+
+    @@keyframes profileShow {
+        from {
+            opacity: 0;
+            transform: translateY(15px) scale(.96);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 992px) {
+        .employee-sidebar {
+            width: 215px;
+            min-width: 215px;
+        }
+
+        .employee-main {
+            padding: 20px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .employee-dashboard {
+            display: block;
+        }
+
+        .employee-sidebar {
+            width: 100%;
+            min-width: 100%;
+            padding: 15px;
+        }
+
+        .employee-profile,
+        .sidebar-heading,
+        .sidebar-bottom {
+            display: none;
+        }
+
+        .employee-brand {
+            padding-bottom: 15px;
+        }
+
+        .employee-nav {
+            display: inline-flex;
+            margin: 3px;
+            padding: 9px;
+            font-size: 11px;
+        }
+
+        .employee-main {
+            padding: 18px 14px;
+        }
+
+        .employee-header h2 {
+            font-size: 20px;
+        }
+
+        .employee-welcome {
+            padding: 23px;
+        }
+
+            .employee-welcome h2 {
+                font-size: 21px;
+            }
+
+        .welcome-illustration {
+            font-size: 50px;
+            padding: 0;
+        }
+
+        .header-avatar {
+            display: none;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .employee-role,
+        .welcome-illustration {
+            display: none;
+        }
+
+        .information-row {
+            align-items: flex-start;
+        }
+    }
+
+</style>
+
+@code {
+
+    private int targetId;
+
+    private EmployeeIncentiveModel? incentive;
+
+    private bool loading;
+    private bool showProfile;
+
+    private string message = string.Empty;
+
+    private string Initial =>
+        !string.IsNullOrWhiteSpace(UserSession.Name)
+            ? UserSession.Name.Substring(0, 1).ToUpper()
+            : "E";
+
+    private bool IsSalesEmployee =>
+        string.Equals(
+            UserSession.Role?.Trim(),
+            "Sales",
+            StringComparison.OrdinalIgnoreCase)
+        ||
+        string.Equals(
+            UserSession.Department?.Trim(),
+            "Sales",
+            StringComparison.OrdinalIgnoreCase);
+
+    protected override void OnInitialized()
+    {
+        if (!UserSession.IsLoggedIn)
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+
+    private async Task LoadIncentive()
+    {
+        if (targetId <= 0)
+        {
+            message = "Please enter a valid Sales Target ID.";
+            incentive = null;
+            return;
+        }
+
+        loading = true;
+        message = string.Empty;
+        incentive = null;
+
+        try
+        {
+            incentive = await SalesService.GetMyIncentiveDetails(targetId);
+
+            if (incentive == null)
+            {
+                message = "No incentive found for this sales target.";
+            }
+        }
+        catch (Exception ex)
+        {
+            message = "Unable to load incentive: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private string GetStatusName(int status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Approved",
+            3 => "Rejected",
+            4 => "Paid",
+            _ => "Unknown"
+        };
+    }
+
+    private string GetStatusClass(int status)
+    {
+        return status switch
+        {
+            1 => "badge bg-warning text-dark fs-6",
+            2 => "badge bg-success fs-6",
+            3 => "badge bg-danger fs-6",
+            4 => "badge bg-primary fs-6",
+            _ => "badge bg-secondary fs-6"
+        };
+    }
+
+    private void ToggleProfile()
+    {
+        showProfile = !showProfile;
+    }
+
+    private void CloseProfile()
+    {
+        showProfile = false;
+    }
+
+    private void Logout()
+    {
+        UserSession.Logout();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+
 }

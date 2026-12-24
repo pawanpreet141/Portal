@@ -1,4 +1,4 @@
-﻿@page "/sales/manage-incentives"
+﻿@* @page "/sales/manage-incentives"
 @layout Employees.UI.Components.Layout.Layout
 @rendermode InteractiveServer
 
@@ -33,10 +33,10 @@
         <div class="alert @(success ? "alert-success" : "alert-danger")">
             @message
         </div>
-    }
+    } *@
 
     @* Recalculate Incentive *@
-
+@* 
     <div class="card shadow-sm border-0 mb-4">
 
         <div class="card-header bg-primary text-white">
@@ -74,11 +74,11 @@
             </div>
 
         </div>
-    </div>
+    </div> *@
 
     @* Incentive Summary *@
 
-    @if (!loading && incentives.Count > 0)
+@*     @if (!loading && incentives.Count > 0)
     {
         <div class="row mb-4">
 
@@ -114,11 +114,11 @@
             </div>
 
         </div>
-    }
+    } *@
 
     @* Incentive Table *@
 
-    @if (loading)
+@*     @if (loading)
     {
         <div class="text-center p-5">
             <div class="spinner-border text-primary"></div>
@@ -231,9 +231,9 @@
         </div>
     }
 
-</div>
+</div> *@
 
-@code {
+@* @code {
 
     private List<IncentiveResponse> incentives = new();
 
@@ -370,4 +370,1189 @@
             _ => "badge bg-secondary"
         };
     }
+} *@
+
+
+
+
+        
+@page "/sales/manage-incentives"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Forms
+
+@attribute [Authorize(Roles = "Manager")]
+
+@inject SalesService SalesService
+@inject NavigationManager Navigation
+@inject UserSession Session
+
+<PageTitle>Manage Incentives</PageTitle>
+
+<div class="manager-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </div>
+
+            <div>
+                <h4>EMS Portal</h4>
+                <small>Management System</small>
+            </div>
+        </div>
+
+        <!-- MANAGER PROFILE -->
+        <div class="sidebar-profile">
+
+            <div class="profile-avatar">
+                @ManagerInitial
+            </div>
+
+            <div>
+                <strong>@Session.Name</strong>
+                <small>Manager</small>
+            </div>
+
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a class="sidebar-link" href="/manager-dashboard">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        <a class="sidebar-link" href="/apply-leave">
+            <i class="bi bi-calendar-plus"></i>
+            Apply Leave
+        </a>
+
+        <a class="sidebar-link" href="/my-leaves">
+            <i class="bi bi-calendar-check"></i>
+            My Leaves
+        </a>
+
+        <a class="sidebar-link" href="/manage-leaves">
+            <i class="bi bi-calendar-event"></i>
+            Pending Leaves
+        </a>
+
+        <div class="sidebar-heading">ACCOUNT MANAGEMENT</div>
+
+        <a class="sidebar-link" href="/create-hr">
+            <i class="bi bi-people"></i>
+            Create HR
+        </a>
+
+        <a class="sidebar-link" href="/create-technical">
+            <i class="bi bi-person-gear"></i>
+            Create Technical
+        </a>
+
+        <a class="sidebar-link" href="/sales/assign-target">
+            <i class="bi bi-bullseye"></i>
+            Assign Sales Target
+        </a>
+
+        <a class="sidebar-link" href="/sales/manage-records">
+            <i class="bi bi-cart-check"></i>
+            Manage Sales Records
+        </a>
+
+        <a class="sidebar-link active" href="/sales/manage-incentives">
+            <i class="bi bi-cash-stack"></i>
+            Manage Incentives
+        </a>
+
+        <a class="sidebar-link" href="/sales/verify-sales">
+            <i class="bi bi-clipboard-check"></i>
+            Verify Sales
+        </a>
+
+        <a class="sidebar-link" href="/sales/dashboard">
+            <i class="bi bi-graph-up-arrow"></i>
+            Sales Dashboard
+        </a>
+
+        <!-- LOGOUT -->
+        <div class="sidebar-bottom">
+
+            <button class="logout-button" @onclick="Logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- TOP HEADER -->
+        <header class="dashboard-topbar">
+
+            <div>
+                <h2>Manage Incentives</h2>
+
+                <p>
+                    Welcome back, @Session.Name!
+                    Manage employee incentives and approvals.
+                </p>
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="role-badge">
+                    <i class="bi bi-shield-check"></i>
+                    Manager
+                </span>
+
+                <div class="topbar-avatar">
+                    @ManagerInitial
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- WELCOME BANNER -->
+        <section class="welcome-banner">
+
+            <div>
+
+                <span class="welcome-label">
+                    SALES MANAGEMENT
+                </span>
+
+                <h2>Manage Employee Incentives</h2>
+
+                <p>
+                    Monitor incentive amounts, recalculate incentives
+                    and approve employee incentive payments.
+                </p>
+
+            </div>
+
+            <div class="banner-icon">
+                <i class="bi bi-cash-stack"></i>
+            </div>
+
+        </section>
+
+        <!-- INCENTIVE SECTION -->
+        <section class="dashboard-section">
+
+            <div class="section-heading">
+
+                <div>
+                    <h4>Employee Incentive Management</h4>
+
+                    <p>
+                        Review incentive calculations and approvals.
+                    </p>
+                </div>
+
+                <button class="btn btn-outline-primary refresh-button"
+                        @onclick="LoadIncentives"
+                        disabled="@loading">
+
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+
+                </button>
+
+            </div>
+
+            <!-- SUCCESS / ERROR MESSAGE -->
+            @if (!string.IsNullOrWhiteSpace(message))
+            {
+                <div class="alert @(success ? "alert-success" : "alert-danger")">
+                    @message
+                </div>
+            }
+
+            <!-- RECALCULATE INCENTIVE -->
+            <div class="data-card mb-4">
+
+                <div class="data-card-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-calculator text-primary me-2"></i>
+                            Recalculate Incentive
+                        </h5>
+
+                        <small>
+                            Recalculate employee incentive using Sales Target ID.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="p-4">
+
+                    <div class="row align-items-end">
+
+                        <div class="col-md-6 mb-3">
+
+                            <label class="form-label fw-bold">
+                                Sales Target ID
+                            </label>
+
+                            <InputNumber class="form-control"
+                                         @bind-Value="targetId" />
+
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+
+                            <button class="btn btn-primary w-100"
+                                    @onclick="RecalculateIncentive"
+                                    disabled="@submitting">
+
+                                @if (submitting)
+                                {
+                                    <span class="spinner-border spinner-border-sm me-1"></span>
+                                    <span>Processing...</span>
+                                }
+                                else
+                                {
+                                    <i class="bi bi-calculator me-1"></i>
+                                    <span>Recalculate</span>
+                                }
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+@*             <!-- INCENTIVE SUMMARY -->
+            @if (!loading && incentives.Count > 0)
+            {
+                <div class="row g-3 mb-4">
+
+                    <!-- TOTAL INCENTIVES -->
+                    <div class="col-md-4">
+
+                        <div class="stat-card">
+
+                            <div class="stat-top">
+
+                                <span>Total Incentives</span>
+
+                                <div class="stat-icon stat-blue">
+                                    <i class="bi bi-cash-stack"></i>
+                                </div>
+
+                            </div>
+
+                            <h2>@incentives.Count</h2>
+
+                            <small>Total incentive records</small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- PENDING INCENTIVES -->
+                    <div class="col-md-4">
+
+                        <div class="stat-card">
+
+                            <div class="stat-top">
+
+                                <span>Pending Incentives</span>
+
+                                <div class="stat-icon stat-orange">
+                                    <i class="bi bi-hourglass-split"></i>
+                                </div>
+
+                            </div>
+
+                            <h2>
+                                @incentives.Count(x => x.Status == 1)
+                            </h2>
+
+                            <small>Waiting for approval</small>
+
+                        </div>
+
+                    </div>
+
+                    <!-- TOTAL AMOUNT -->
+                    <div class="col-md-4">
+
+                        <div class="stat-card">
+
+                            <div class="stat-top">
+
+                                <span>Total Incentive Amount</span>
+
+                                <div class="stat-icon stat-green">
+                                    <i class="bi bi-wallet2"></i>
+                                </div>
+
+                            </div>
+
+                            <h2>
+                                ₹@incentives.Sum(x => x.IncentiveAmount).ToString("N2")
+                            </h2>
+
+                            <small>Total incentive value</small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+            <!-- LOADING -->
+            @if (loading)
+            {
+                <div class="loading-card">
+
+                    <div class="spinner-border text-primary"></div>
+
+                    <p>Loading incentives...</p>
+
+                </div>
+            }
+
+            <!-- EMPTY STATE -->
+            <div class="empty-card">
+
+                <i class="bi bi-inbox"></i>
+
+                <h5>No Employee Incentives Found</h5>
+
+                <p>
+                    There are currently no incentive records available.
+                </p>
+
+            </div> *@
+
+            <!-- INCENTIVE TABLE -->
+            <div class="data-card">
+
+                <div class="data-card-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-cash-stack text-primary me-2"></i>
+                            Employee Incentive Records
+                        </h5>
+
+                        <small>
+                            View and approve employee incentives.
+                        </small>
+                    </div>
+
+                    <span class="count-badge">
+                        @incentives.Count Records
+                    </span>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table custom-table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>INCENTIVE ID</th>
+                                <th>EMPLOYEE ID</th>
+                                <th>TARGET AMOUNT</th>
+                                <th>TOTAL SALES</th>
+                                <th>EXTRA SALES</th>
+                                <th>INCENTIVE RATE</th>
+                                <th>INCENTIVE AMOUNT</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in incentives)
+                            {
+                                <tr @key="item.Id">
+
+                                    <td>
+                                        <strong>#@item.Id</strong>
+                                    </td>
+
+                                    <td>
+                                        @item.EmployeeId
+                                    </td>
+
+                                    <td>
+                                        $@item.TargetAmount.ToString("N2")
+                                    </td>
+
+                                    <td class="text-success fw-bold">
+                                        $@item.TotalSales.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        $@item.ExtraSales.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        @item.IncentiveRate.ToString("N2")
+                                    </td>
+
+                                    <td class="text-primary fw-bold">
+                                        ₹@item.IncentiveAmount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <span class="@GetStatusClass(item.Status)">
+                                            @GetStatusName(item.Status)
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        @if (item.Status == 1)
+                                        {
+                                            <button class="btn btn-success btn-sm"
+                                                    disabled="@submitting"
+                                                    @onclick="() => ApproveIncentive(item.Id)">
+
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Approve
+
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                No action
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+            
+
+        </section>
+
+    </main>
+
+</div>
+
+
+
+
+<style>
+
+/* MAIN DASHBOARD */
+
+.manager-dashboard {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6fb;
+    color: #263247;
+    font-family: 'Segoe UI', sans-serif;
 }
+
+/* SIDEBAR */
+
+.dashboard-sidebar {
+    width: 255px;
+    min-width: 255px;
+    background: #17243b;
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 30px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: #4776e6;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.sidebar-brand h4 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.sidebar-brand small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 10px;
+    background: #23334e;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.profile-avatar,
+.topbar-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #4776e6;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.sidebar-profile strong {
+    display: block;
+    font-size: 13px;
+}
+
+.sidebar-profile small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-heading {
+    font-size: 10px;
+    font-weight: 700;
+    color: #8292aa;
+    letter-spacing: 1px;
+    padding: 12px 10px;
+}
+
+.sidebar-link {
+    color: #c4cede;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 5px;
+    transition: .2s;
+}
+
+.sidebar-link i {
+    font-size: 17px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: #344b70;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+.logout-button {
+    width: 100%;
+    padding: 12px;
+    background: #3a2935;
+    color: #ffb8bd;
+    border: none;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #653442;
+}
+
+/* MAIN CONTENT */
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px 35px;
+}
+
+.dashboard-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.dashboard-topbar h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dashboard-topbar p {
+    color: #8490a2;
+    font-size: 13px;
+    margin: 0;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.role-badge {
+    background: #e8efff;
+    color: #3865c7;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* WELCOME BANNER */
+
+.welcome-banner {
+    background: linear-gradient(110deg, #3459a9, #6589e5);
+    padding: 30px;
+    border-radius: 16px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.welcome-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #d5e2ff;
+}
+
+.welcome-banner h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.welcome-banner p {
+    font-size: 13px;
+    color: #e0e9ff;
+    margin: 0;
+}
+
+.banner-icon {
+    font-size: 75px;
+    opacity: .25;
+    padding: 0 25px;
+}
+
+/* SECTION */
+
+.dashboard-section {
+    margin-top: 25px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.section-heading h4 {
+    font-weight: 700;
+    font-size: 19px;
+    margin-bottom: 5px;
+}
+
+.section-heading p {
+    color: #8a95a7;
+    font-size: 12px;
+    margin: 0;
+}
+
+.refresh-button {
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 9px 15px;
+}
+
+/* STATISTICS */
+
+.stat-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    padding: 23px;
+    border-radius: 13px;
+    height: 100%;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #778398;
+    font-weight: 600;
+    gap: 8px;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.stat-blue {
+    background: #e9efff;
+    color: #4776e6;
+}
+
+.stat-green {
+    background: #e3f7ee;
+    color: #20a36b;
+}
+
+.stat-orange {
+    background: #fff0dc;
+    color: #e99a2b;
+}
+
+.stat-card h2 {
+    font-size: 26px;
+    font-weight: 750;
+    margin: 15px 0 4px;
+    overflow-wrap: anywhere;
+}
+
+.stat-card small {
+    color: #9aa4b3;
+    font-size: 11px;
+}
+
+/* DATA CARD */
+
+.data-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.data-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.data-card-header h5 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.data-card-header small {
+    font-size: 11px;
+    color: #929daf;
+}
+
+.count-badge {
+    background: #edf2ff;
+    color: #4776e6;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* RECALCULATE INPUT */
+
+.data-card .form-control {
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.data-card .form-label {
+    font-size: 13px;
+    color: #34415a;
+}
+
+/* TABLE */
+
+.custom-table {
+    margin: 0;
+    font-size: 12px;
+}
+
+.custom-table thead th {
+    background: #f7f9fc;
+    color: #8490a2;
+    font-size: 10px;
+    letter-spacing: .5px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f5;
+    white-space: nowrap;
+}
+
+.custom-table tbody td {
+    padding: 15px 18px;
+    vertical-align: middle;
+    color: #596579;
+    white-space: nowrap;
+}
+
+.custom-table tbody tr:hover {
+    background: #f8faff;
+}
+
+.custom-table .btn {
+    font-size: 11px;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+/* EMPTY STATE */
+
+.empty-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-card i {
+    font-size: 45px;
+    color: #aab7ca;
+}
+
+.empty-card h5 {
+    margin-top: 15px;
+    font-weight: 700;
+    color: #34415a;
+}
+
+.empty-card p {
+    color: #929daf;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* LOADING */
+
+.loading-card {
+    background: white;
+    border-radius: 13px;
+    padding: 45px;
+    text-align: center;
+}
+
+.loading-card p {
+    margin-top: 12px;
+    color: #8490a2;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@@media (max-width: 1200px) {
+
+    .dashboard-main {
+        padding: 20px;
+    }
+
+    .custom-table {
+        min-width: 1100px;
+    }
+}
+
+@@media (max-width: 992px) {
+
+    .dashboard-sidebar {
+        width: 210px;
+        min-width: 210px;
+    }
+
+    .dashboard-main {
+        padding: 20px;
+    }
+}
+
+@@media (max-width: 768px) {
+
+    .manager-dashboard {
+        display: block;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+        min-width: 100%;
+        padding: 15px;
+    }
+
+    .sidebar-profile,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-brand {
+        padding-bottom: 15px;
+    }
+
+    .sidebar-link {
+        display: inline-flex;
+        margin: 3px;
+        padding: 9px;
+        font-size: 11px;
+    }
+
+    .dashboard-main {
+        padding: 18px 14px;
+    }
+
+    .dashboard-topbar h2 {
+        font-size: 20px;
+    }
+
+    .welcome-banner {
+        padding: 22px;
+    }
+
+    .welcome-banner h2 {
+        font-size: 20px;
+    }
+
+    .banner-icon {
+        font-size: 45px;
+        padding: 0;
+    }
+
+    .topbar-avatar {
+        display: none;
+    }
+}
+
+@@media (max-width: 400px) {
+
+    .role-badge {
+        display: none;
+    }
+
+    .banner-icon {
+        display: none;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+</style>
+
+@code {
+
+    private List<IncentiveResponse> incentives = new();
+
+    private int targetId;
+
+    private bool loading = true;
+    private bool submitting;
+    private bool success;
+
+    private string message = string.Empty;
+
+    // MANAGER INITIAL
+
+    private string ManagerInitial =>
+        !string.IsNullOrWhiteSpace(Session.Name)
+            ? Session.Name.Substring(0, 1).ToUpper()
+            : "M";
+
+    // INITIALIZE
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadIncentives();
+    }
+
+    // LOAD ALL INCENTIVES
+
+    private async Task LoadIncentives()
+    {
+        loading = true;
+        message = string.Empty;
+
+        try
+        {
+            incentives = await SalesService.GetAllIncentiveDetails()
+                ?? new List<IncentiveResponse>();
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Unable to load incentives: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    // APPROVE INCENTIVE
+
+    private async Task ApproveIncentive(int id)
+    {
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var request = new ApproveIncentiveRequest();
+
+            var result = await SalesService.ApproveIncentive(
+                id,
+                request);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                await LoadIncentives();
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+
+    // RECALCULATE INCENTIVE
+
+    private async Task RecalculateIncentive()
+    {
+        if (targetId <= 0)
+        {
+            success = false;
+            message = "Please enter a valid Sales Target ID.";
+            return;
+        }
+
+        submitting = true;
+        message = string.Empty;
+
+        try
+        {
+            var result = await SalesService.RecalculateIncentive(
+                targetId);
+
+            success = result.Success;
+            message = result.Message;
+
+            if (result.Success)
+            {
+                await LoadIncentives();
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Error: " + ex.Message;
+        }
+        finally
+        {
+            submitting = false;
+        }
+    }
+
+    // STATUS NAME
+
+    private string GetStatusName(int status)
+    {
+        return status switch
+        {
+            1 => "Pending",
+            2 => "Approved",
+            3 => "Rejected",
+            4 => "Paid",
+            _ => "Unknown"
+        };
+    }
+
+    // STATUS COLOR
+
+    private string GetStatusClass(int status)
+    {
+        return status switch
+        {
+            1 => "badge bg-warning text-dark",
+            2 => "badge bg-success",
+            3 => "badge bg-danger",
+            4 => "badge bg-primary",
+            _ => "badge bg-secondary"
+        };
+    }
+
+    // LOGOUT
+
+    private void Logout()
+    {
+        Session.Logout();
+        Navigation.NavigateTo("/manager-login");
+    }
+
+}
+
+

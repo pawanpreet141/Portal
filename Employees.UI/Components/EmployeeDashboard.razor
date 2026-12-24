@@ -41,18 +41,6 @@
                 </div>
             </div>
 
-@*             <div class="employee-profile">
-                <div class="profile-avatar">
-                    @((UserSession.Name?.Length > 0)
-                        ? UserSession.Name.Substring(0, 1).ToUpper()
-                        : "E")
-                </div>
-                <div>
-                    <strong>@UserSession.Name</strong>
-                    <small>Employee</small>
-                </div>
-            </div> *@
-
 
             <div class="employee-profile profile-click"
                  @onclick="ToggleProfile">
@@ -71,14 +59,6 @@
                 <i class="bi bi-chevron-down ms-auto"></i>
 
             </div>
-
-
-
-
-
-
-
-
 
 
             <div class="sidebar-heading">MAIN MENU</div>
@@ -101,35 +81,6 @@
 
             <div class="sidebar-heading">MY ACCOUNT</div>
 
-            <!-- SALES MANAGEMENT -->
-           @*  <a href="/sales/my-target" class="employee-nav">
-                <i class="bi bi-graph-up-arrow"></i>
-                My Sales Target
-            </a>
-
-            <a href="/sales/submit" class="employee-nav">
-                <i class="bi bi-cart-check"></i>
-                Submit Sales
-            </a>
-
-            <a href="/sales/my-incentive" class="employee-nav">
-                <i class="bi bi-cash-stack"></i>
-                My Incentive
-            </a>
-
-            <a href="/sales/my-history" class="employee-nav">
-                <i class="bi bi-clock-history"></i>
-                My Sales History
-            </a>
-
-            <div class="sidebar-bottom">
-                <button class="employee-logout" @onclick="Logout">
-                    <i class="bi bi-box-arrow-left"></i>
-                    Logout
-                </button>
-            </div> *@
-
-            <!-- SALES MANAGEMENT: SALES EMPLOYEES ONLY -->
             <!-- SALES MANAGEMENT: ONLY FOR SALES EMPLOYEES -->
             @if (IsSalesEmployee)
             {
@@ -163,16 +114,6 @@
                     Logout
                 </button>
             </div>
-
-
-
-
-
-
-
-
-
-
 
 
         </aside>

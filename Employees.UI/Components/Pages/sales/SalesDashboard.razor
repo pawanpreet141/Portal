@@ -1,4 +1,4 @@
-﻿@page "/sales/dashboard"
+﻿@* @page "/sales/dashboard"
 @layout Employees.UI.Components.Layout.Layout
 @rendermode InteractiveServer
 
@@ -76,10 +76,10 @@
         </div>
     }
     else if (dashboard != null)
-    {
+    {  *@
         @* SUMMARY CARDS *@
 
-        <div class="row">
+        @* <div class="row">
 
             <div class="col-md-4 col-lg-4 mb-3">
                 <div class="card shadow-sm border-0 h-100">
@@ -147,11 +147,11 @@
                 </div>
             </div>
 
-        </div>
+        </div>  *@
 
         @* ACHIEVEMENT PROGRESS *@
 
-        <div class="card shadow-sm border-0 mt-3 mb-4">
+        @* <div class="card shadow-sm border-0 mt-3 mb-4">
             <div class="card-body">
 
                 <h5>Overall Sales Target Achievement</h5>
@@ -168,10 +168,10 @@
 
             </div>
         </div>
-
+  *@
         @* EMPLOYEE PERFORMANCE TABLE *@
 
-        <div class="card shadow-sm border-0">
+       @*   <div class="card shadow-sm border-0">
 
             <div class="card-header bg-primary text-white p-3">
                 <h5 class="mb-0">
@@ -317,5 +317,1370 @@
             loading = false;
         }
     }
+} *@
+
+
+
+
+
+
+
+
+
+
+
+
+
+@page "/sales/dashboard"
+@layout Employees.UI.Components.Layout.Layout
+@rendermode InteractiveServer
+
+@using Employees.UI.Models.Sales
+@using Employees.UI.Services
+@using Microsoft.AspNetCore.Authorization
+
+@attribute [Authorize(Roles = "Manager")]
+
+@inject SalesService SalesService
+@inject UserSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>Sales Performance Dashboard</PageTitle>
+
+<div class="manager-dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="dashboard-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </div>
+            <div>
+                <h4>EMS Portal</h4>
+                <small>Management System</small>
+            </div>
+        </div>
+
+        <!-- MANAGER PROFILE -->
+        <div class="sidebar-profile"
+             @onclick="ShowManagerProfile"
+             style="cursor:pointer;"
+             title="View Manager Profile">
+
+            <div class="profile-avatar">
+                @ManagerInitial
+            </div>
+
+            <div>
+                <strong>@Session.Name</strong>
+                <small>Manager</small>
+            </div>
+
+            <i class="bi bi-chevron-right ms-auto"></i>
+        </div>
+
+        <div class="sidebar-heading">MAIN MENU</div>
+
+        <a class="sidebar-link" href="/manager-dashboard">
+            <i class="bi bi-speedometer2"></i>
+            Dashboard
+        </a>
+
+        <a class="sidebar-link" href="/apply-leave">
+            <i class="bi bi-calendar-plus"></i>
+            Apply Leave
+        </a>
+
+        <a class="sidebar-link" href="/my-leaves">
+            <i class="bi bi-calendar-check"></i>
+            My Leaves
+        </a>
+
+        <a class="sidebar-link" href="/manage-leaves">
+            <i class="bi bi-calendar-event"></i>
+            Pending Leaves
+        </a>
+
+        <div class="sidebar-heading">ACCOUNT MANAGEMENT</div>
+
+        <a class="sidebar-link" href="/create-hr">
+            <i class="bi bi-people"></i>
+            Create HR
+        </a>
+
+        <a class="sidebar-link" href="/create-technical">
+            <i class="bi bi-person-gear"></i>
+            Create Technical
+        </a>
+
+        <a class="sidebar-link" href="/sales/assign-target">
+            <i class="bi bi-bullseye"></i>
+            Assign Sales Target
+        </a>
+
+        <a class="sidebar-link" href="/sales/manage-records">
+            <i class="bi bi-cart-check"></i>
+            Manage Sales Records
+        </a>
+
+        <a class="sidebar-link" href="/sales/manage-incentives">
+            <i class="bi bi-cash-stack"></i>
+            Manage Incentives
+        </a>
+
+        <a class="sidebar-link" href="/sales/verify-sales">
+            <i class="bi bi-clipboard-check"></i>
+            Verify Sales
+        </a>
+
+        <a class="sidebar-link active" href="/sales/dashboard">
+            <i class="bi bi-graph-up-arrow"></i>
+            Sales Dashboard
+        </a>
+
+        <div class="sidebar-bottom">
+            <button class="logout-button" @onclick="Logout">
+                <i class="bi bi-box-arrow-left"></i>
+                Logout
+            </button>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+        <!-- HEADER -->
+        <header class="dashboard-topbar">
+
+            <div>
+                <h2>Sales Performance Dashboard</h2>
+                <p>
+                    Monitor your team's monthly sales performance.
+                </p>
+            </div>
+
+            <div class="topbar-right">
+
+                <span class="role-badge">
+                    <i class="bi bi-shield-check"></i>
+                    Manager
+                </span>
+
+                <div class="topbar-avatar"
+                     @onclick="ShowManagerProfile"
+                     style="cursor:pointer;"
+                     title="View Manager Profile">
+                    @ManagerInitial
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- REFRESH BUTTON -->
+        <div class="d-flex justify-content-end mb-4">
+
+            <button class="btn btn-primary"
+                    @onclick="LoadDashboard"
+                    disabled="@loading">
+
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+
+            </button>
+
+        </div>
+
+        <!-- MESSAGE -->
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div class="alert @(success ? "alert-success" : "alert-danger")">
+                @message
+            </div>
+        }
+
+        <!-- MONTH YEAR FILTER -->
+        <div class="card shadow-sm border-0 mb-4">
+
+            <div class="card-body">
+
+                <div class="row align-items-end">
+
+                    <div class="col-md-4 mb-3">
+
+                        <label class="form-label">Month</label>
+
+                        <InputSelect class="form-select" @bind-Value="month">
+
+                            @foreach (var item in months)
+                            {
+                                <option value="@item.Value">
+                                    @item.Name
+                                </option>
+                            }
+
+                        </InputSelect>
+
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+
+                        <label class="form-label">Year</label>
+
+                        <InputNumber class="form-control" @bind-Value="year" />
+
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+
+                        <button class="btn btn-primary w-100"
+                                @onclick="LoadDashboard"
+                                disabled="@loading">
+
+                            View Dashboard
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- LOADING -->
+        @if (loading)
+        {
+            <div class="loading-card">
+
+                <div class="spinner-border text-primary"></div>
+
+                <p>Loading sales dashboard...</p>
+
+            </div>
+        }
+        else if (dashboard != null)
+        {
+            <!-- SUMMARY CARDS -->
+            <div class="row g-3">
+
+                <!-- TOTAL SALES -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Total Verified Sales</span>
+
+                            <div class="stat-icon stat-green">
+                                <i class="bi bi-currency-rupee"></i>
+                            </div>
+                        </div>
+
+                        <h2 class="text-success">
+                            ₹@dashboard.TotalSales.ToString("N2")
+                        </h2>
+
+                        <small>Verified sales amount</small>
+
+                    </div>
+
+                </div>
+
+                <!-- TOTAL TARGET -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Total Sales Target</span>
+
+                            <div class="stat-icon stat-blue">
+                                <i class="bi bi-bullseye"></i>
+                            </div>
+                        </div>
+
+                        <h2 class="text-primary">
+                            ₹@dashboard.TotalTarget.ToString("N2")
+                        </h2>
+
+                        <small>Monthly sales target</small>
+
+                    </div>
+
+                </div>
+
+                <!-- ACHIEVEMENT -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Target Achievement</span>
+
+                            <div class="stat-icon stat-orange">
+                                <i class="bi bi-graph-up-arrow"></i>
+                            </div>
+                        </div>
+
+                        <h2 class="text-info">
+                            @dashboard.AchievementPercentage.ToString("N2")%
+                        </h2>
+
+                        <small>Overall target achievement</small>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- EMPLOYEES -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Sales Employees</span>
+
+                            <div class="stat-icon stat-blue">
+                                <i class="bi bi-people-fill"></i>
+                            </div>
+                        </div>
+
+                        <h2>@dashboard.TotalEmployees</h2>
+
+                        <small>Total sales employees</small>
+
+                    </div>
+
+                </div>
+
+                <!-- PENDING RECORDS -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Pending Sales Records</span>
+
+                            <div class="stat-icon stat-orange">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+                        </div>
+
+                        <h2 class="text-warning">
+                            @dashboard.PendingSalesRecords
+                        </h2>
+
+                        <small>Records awaiting verification</small>
+
+                    </div>
+
+                </div>
+
+                <!-- INCENTIVES -->
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="stat-card">
+
+                        <div class="stat-top">
+                            <span>Calculated Incentives</span>
+
+                            <div class="stat-icon stat-green">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                        </div>
+
+                        <h2 class="text-primary">
+                            ₹@dashboard.TotalIncentives.ToString("N2")
+                        </h2>
+
+                        <small>Total calculated incentives</small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ACHIEVEMENT PROGRESS -->
+            <div class="data-card mt-4 mb-4">
+
+                <div class="data-card-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-bar-chart-fill text-success me-2"></i>
+                            Overall Sales Target Achievement
+                        </h5>
+
+                        <small>
+                            Monthly team sales performance
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="p-4">
+
+                    <div class="d-flex justify-content-between mb-2">
+
+                        <strong>Achievement Progress</strong>
+
+                        <strong class="text-success">
+                            @dashboard.AchievementPercentage.ToString("N2")%
+                        </strong>
+
+                    </div>
+
+                    <div class="progress" style="height:25px;">
+
+                        <div class="progress-bar bg-success"
+                             role="progressbar"
+                             style="width:@ProgressWidth%"
+                             aria-valuenow="@ProgressWidth"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            @dashboard.AchievementPercentage.ToString("N2")%
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- EMPLOYEE PERFORMANCE TABLE -->
+            <div class="data-card mb-4">
+
+                <div class="data-card-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-people-fill text-primary me-2"></i>
+                            Employee Sales Performance
+                        </h5>
+
+                        <small>
+                            Individual employee monthly performance
+                        </small>
+                    </div>
+
+                    <span class="count-badge">
+                        @(dashboard.Employees?.Count ?? 0) Employees
+                    </span>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    @if (dashboard.Employees == null ||
+                         dashboard.Employees.Count == 0)
+                    {
+                        <div class="alert alert-info m-3">
+                            No sales performance records found.
+                        </div>
+                    }
+                    else
+                    {
+                        <table class="table custom-table table-hover">
+
+                            <thead>
+                                <tr>
+                                    <th>EMPLOYEE ID</th>
+                                    <th>EMPLOYEE NAME</th>
+                                    <th>TARGET AMOUNT</th>
+                                    <th>TOTAL SALES</th>
+                                    <th>ACHIEVEMENT</th>
+                                    <th>PENDING RECORDS</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var employee in dashboard.Employees)
+                                {
+                                    <tr @key="employee.EmployeeId">
+
+                                        <td>#@employee.EmployeeId</td>
+
+                                        <td>
+                                            <strong>@employee.EmployeeName</strong>
+                                        </td>
+
+                                        <td>
+                                            ₹@employee.TargetAmount.ToString("N2")
+                                        </td>
+
+                                        <td class="text-success fw-bold">
+                                            ₹@employee.TotalSales.ToString("N2")
+                                        </td>
+
+                                        <td>
+                                            <span class="table-role role-hr">
+                                                @employee.AchievementPercentage.ToString("N2")%
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <span class="table-role role-pending">
+                                                @employee.PendingRecords
+                                            </span>
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+    </main>
+
+</div>
+
+<!-- MANAGER PROFILE POPUP -->
+@if (ShowProfile)
+{
+    <div class="profile-overlay" @onclick="CloseManagerProfile">
+
+        <div class="profile-modal"
+             @onclick:stopPropagation="true">
+
+            <div class="profile-modal-header">
+
+                <div>
+                    <span class="profile-label">ACCOUNT INFORMATION</span>
+                    <h3>Manager Profile</h3>
+                </div>
+
+                <button class="profile-close"
+                        @onclick="CloseManagerProfile">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </div>
+
+            <div class="profile-avatar-section">
+
+                <div class="large-profile-avatar">
+                    @ManagerInitial
+                </div>
+
+                <h4>@Session.Name</h4>
+
+                <span class="profile-role">
+                    <i class="bi bi-shield-check"></i>
+                    @Session.Role
+                </span>
+
+            </div>
+
+            <div class="profile-details">
+
+                <div class="profile-detail-item">
+
+                    <div class="detail-icon">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+
+                    <div>
+                        <small>Manager ID</small>
+                        <strong>#@Session.UserId</strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-detail-item">
+
+                    <div class="detail-icon">
+                        <i class="bi bi-person"></i>
+                    </div>
+
+                    <div>
+                        <small>Full Name</small>
+                        <strong>@Session.Name</strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-detail-item">
+
+                    <div class="detail-icon">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+
+                    <div>
+                        <small>Email Address</small>
+                        <strong>@Session.Email</strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-detail-item">
+
+                    <div class="detail-icon">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+
+                    <div>
+                        <small>Account Role</small>
+                        <strong>@Session.Role</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="profile-footer">
+
+                <button class="profile-done-button"
+                        @onclick="CloseManagerProfile">
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
 }
+
+
+
+
+
+<style>
+
+/* MAIN DASHBOARD */
+
+.manager-dashboard {
+    display: flex;
+    min-height: 100vh;
+    background: #f4f6fb;
+    color: #263247;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* SIDEBAR */
+
+.dashboard-sidebar {
+    width: 255px;
+    min-width: 255px;
+    background: #17243b;
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 8px 30px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    background: #4776e6;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+}
+
+.sidebar-brand h4 {
+    font-size: 19px;
+    margin: 0;
+    font-weight: 700;
+}
+
+.sidebar-brand small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px 10px;
+    background: #23334e;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.profile-avatar,
+.topbar-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #4776e6;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.sidebar-profile strong {
+    display: block;
+    font-size: 13px;
+}
+
+.sidebar-profile small {
+    color: #aab7ca;
+    font-size: 11px;
+}
+
+.sidebar-heading {
+    font-size: 10px;
+    font-weight: 700;
+    color: #8292aa;
+    letter-spacing: 1px;
+    padding: 12px 10px;
+}
+
+.sidebar-link {
+    color: #c4cede;
+    text-decoration: none;
+    padding: 12px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    margin-bottom: 5px;
+    transition: .2s;
+}
+
+.sidebar-link i {
+    font-size: 17px;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: #344b70;
+    color: white;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+.logout-button {
+    width: 100%;
+    padding: 12px;
+    background: #3a2935;
+    color: #ffb8bd;
+    border: none;
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: #653442;
+}
+
+/* MAIN CONTENT */
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+    padding: 25px 35px;
+}
+
+.dashboard-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.dashboard-topbar h2 {
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.dashboard-topbar p {
+    color: #8490a2;
+    font-size: 13px;
+    margin: 0;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.role-badge {
+    background: #e8efff;
+    color: #3865c7;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* STATISTICS CARDS */
+
+.stat-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    padding: 23px;
+    border-radius: 13px;
+    height: 100%;
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #778398;
+    font-weight: 600;
+    gap: 8px;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+}
+
+.stat-blue {
+    background: #e9efff;
+    color: #4776e6;
+}
+
+.stat-green {
+    background: #e3f7ee;
+    color: #20a36b;
+}
+
+.stat-orange {
+    background: #fff0dc;
+    color: #e99a2b;
+}
+
+.stat-card h2 {
+    font-size: 25px;
+    font-weight: 750;
+    margin: 15px 0 4px;
+    overflow-wrap: anywhere;
+}
+
+.stat-card small {
+    color: #9aa4b3;
+    font-size: 11px;
+}
+
+/* TABLE */
+
+.data-card {
+    background: white;
+    border: 1px solid #edf0f5;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.data-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #edf0f5;
+    gap: 10px;
+}
+
+.data-card-header h5 {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.data-card-header small {
+    font-size: 11px;
+    color: #929daf;
+}
+
+.count-badge {
+    background: #edf2ff;
+    color: #4776e6;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.custom-table {
+    margin: 0;
+    font-size: 12px;
+}
+
+.custom-table thead th {
+    background: #f7f9fc;
+    color: #8490a2;
+    font-size: 10px;
+    letter-spacing: .5px;
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f5;
+    white-space: nowrap;
+}
+
+.custom-table tbody td {
+    padding: 15px 18px;
+    vertical-align: middle;
+    color: #596579;
+    white-space: nowrap;
+}
+
+.table-role {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.role-hr {
+    background: #e8efff;
+    color: #4776e6;
+}
+
+.role-pending {
+    background: #fff0dc;
+    color: #d68a1c;
+}
+
+/* LOADING */
+
+.loading-card {
+    background: white;
+    border-radius: 13px;
+    padding: 35px;
+    text-align: center;
+}
+
+.loading-card p {
+    margin-top: 12px;
+    color: #8490a2;
+    font-size: 13px;
+}
+
+
+
+
+    /* PROFILE POPUP */
+
+    .profile-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 25, 45, .65);
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        padding: 15px;
+    }
+
+    .profile-modal {
+        width: 100%;
+        max-width: 480px;
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0,0,0,.2);
+        animation: profileShow .25s ease;
+    }
+
+    @@keyframes profileShow {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .profile-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 22px 25px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .profile-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        color: #4776e6;
+    }
+
+    .profile-modal-header h3 {
+        margin: 5px 0 0;
+        font-size: 21px;
+        font-weight: 700;
+        color: #263247;
+    }
+
+    .profile-close {
+        border: none;
+        background: #f1f3f8;
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        color: #536078;
+        cursor: pointer;
+    }
+
+        .profile-close:hover {
+            background: #ffe8e8;
+            color: #e34c4c;
+        }
+
+    .profile-avatar-section {
+        text-align: center;
+        padding: 28px 20px;
+        background: linear-gradient(120deg, #f2f5ff, #edf3ff);
+    }
+
+    .large-profile-avatar {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3459a9, #6589e5);
+        color: white;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 13px;
+        font-size: 34px;
+        font-weight: 700;
+    }
+
+    .profile-avatar-section h4 {
+        font-size: 19px;
+        font-weight: 700;
+        color: #263247;
+        margin-bottom: 10px;
+    }
+
+    .profile-role {
+        display: inline-block;
+        background: #e5edff;
+        color: #3865c7;
+        padding: 7px 15px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .profile-details {
+        padding: 20px 25px;
+    }
+
+    .profile-detail-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+        .profile-detail-item:last-child {
+            border-bottom: none;
+        }
+
+    .detail-icon {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 10px;
+        background: #edf2ff;
+        color: #4776e6;
+        display: grid;
+        place-items: center;
+    }
+
+    .profile-detail-item small {
+        display: block;
+        color: #929daf;
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .profile-detail-item strong {
+        display: block;
+        color: #263247;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-footer {
+        padding: 15px 25px 22px;
+    }
+
+    .profile-done-button {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 9px;
+        background: #4776e6;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .profile-done-button:hover {
+            background: #3459a9;
+        }
+
+    /* RESPONSIVE */
+
+    @@media (max-width: 992px) {
+
+        .dashboard-sidebar {
+            width: 210px;
+            min-width: 210px;
+        }
+
+        .dashboard-main {
+            padding: 20px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+
+        .manager-dashboard {
+            display: block;
+        }
+
+        .dashboard-sidebar {
+            width: 100%;
+            min-width: 100%;
+            padding: 15px;
+        }
+
+        .sidebar-profile,
+        .sidebar-heading,
+        .sidebar-bottom {
+            display: none;
+        }
+
+        .sidebar-brand {
+            padding-bottom: 15px;
+        }
+
+        .sidebar-link {
+            display: inline-flex;
+            margin: 3px;
+            padding: 9px;
+            font-size: 11px;
+        }
+
+        .dashboard-main {
+            padding: 18px 14px;
+        }
+
+        .dashboard-topbar h2 {
+            font-size: 20px;
+        }
+
+        .topbar-avatar {
+            display: none;
+        }
+    }
+
+    @@media (max-width: 480px) {
+
+        .profile-modal {
+            max-width: 100%;
+        }
+
+        .profile-modal-header {
+            padding: 18px;
+        }
+
+        .profile-details {
+            padding: 15px 18px;
+        }
+
+        .profile-footer {
+            padding: 12px 18px 18px;
+        }
+
+        .role-badge {
+            display: none;
+        }
+
+        .data-card-header {
+            align-items: flex-start;
+        }
+    }
+
+</style>
+
+@code {
+
+    private SalesDashboardModel? dashboard;
+
+    private int month = DateTime.Now.Month;
+    private int year = DateTime.Now.Year;
+
+    private bool loading;
+    private bool success;
+    private bool ShowProfile;
+
+    private string message = string.Empty;
+
+    // MANAGER INITIAL
+
+    private string ManagerInitial =>
+        !string.IsNullOrWhiteSpace(Session.Name)
+            ? Session.Name.Substring(0, 1).ToUpper()
+            : "M";
+
+    // PROGRESS BAR WIDTH
+
+    private string ProgressWidth =>
+        Math.Clamp(
+            dashboard?.AchievementPercentage ?? 0m,
+            0m,
+            100m
+        ).ToString(
+            System.Globalization.CultureInfo.InvariantCulture
+        );
+
+    // MONTH LIST
+
+    private readonly List<(int Value, string Name)> months = new()
+    {
+        (1, "January"),
+        (2, "February"),
+        (3, "March"),
+        (4, "April"),
+        (5, "May"),
+        (6, "June"),
+        (7, "July"),
+        (8, "August"),
+        (9, "September"),
+        (10, "October"),
+        (11, "November"),
+        (12, "December")
+    };
+
+    // INITIALIZE
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsLoggedIn ||
+            !string.Equals(
+                Session.Role,
+                "Manager",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            Navigation.NavigateTo("/manager-login");
+            return;
+        }
+
+        await LoadDashboard();
+    }
+
+    // OPEN MANAGER PROFILE
+
+    private void ShowManagerProfile()
+    {
+        ShowProfile = true;
+    }
+
+    // CLOSE MANAGER PROFILE
+
+    private void CloseManagerProfile()
+    {
+        ShowProfile = false;
+    }
+
+    // LOGOUT
+
+    private void Logout()
+    {
+        Session.Logout();
+        Navigation.NavigateTo("/manager-login");
+    }
+
+    // LOAD SALES DASHBOARD
+
+    private async Task LoadDashboard()
+    {
+        loading = true;
+        message = string.Empty;
+
+        try
+        {
+            dashboard = await SalesService.GetSalesDashboard(
+                month,
+                year
+            );
+
+            if (dashboard == null)
+            {
+                success = false;
+                message = "No dashboard data available.";
+            }
+        }
+        catch (Exception ex)
+        {
+            success = false;
+            message = "Unable to load dashboard: " + ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
