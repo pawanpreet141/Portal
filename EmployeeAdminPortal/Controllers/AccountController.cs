@@ -25,7 +25,6 @@ namespace Employee.API.Controllers
         private readonly IValidator<LoginRequest> _loginValidator;
         private readonly ILogger<AccountController> _logger;
 
-        //13/11
         private readonly IPasswordResetService _passwordResetService;
 
         public AccountController(
@@ -154,19 +153,6 @@ namespace Employee.API.Controllers
                 await _context.SaveChangesAsync();
 
                 // Create employee profile
-                //var employeeProfile = new Employee1
-                //{
-                //    Name = employeeUser.Name,
-                //    Email = employeeUser.Email,
-                //    Department = selectedDepartment,
-                //    Team = selectedDepartment,
-
-                //    // ID of HR or Technical who created employee
-                //    UserId = creator.Id,
-
-                //    // Preserve manager relationship
-                //    ManagerId = employeeUser.ManagerId
-                //};
                 var employeeProfile = new Employee1
                 {
                     Name = employeeUser.Name,
@@ -580,7 +566,7 @@ namespace Employee.API.Controllers
 
 
 
-        // STEP 3: RESET PASSWORD
+        // RESET PASSWORD
 
         [AllowAnonymous]
         [HttpPost("reset-password")]
@@ -636,7 +622,7 @@ namespace Employee.API.Controllers
         }
 
 
-        // COMMON OTP SENDING METHOD 19/11
+        // COMMON OTP SENDING METHOD
         private async Task<IActionResult> SendPasswordOtp(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -695,7 +681,7 @@ namespace Employee.API.Controllers
         }
 
 
-        // 5. JWT TOKEN GENERATION
+        //  JWT TOKEN GENERATION
 
         private string GenerateJwtToken(User user)
         {
@@ -794,7 +780,7 @@ namespace Employee.API.Controllers
         }
 
 
-        // 6. GET LOGGED-IN USER ID
+        // GET LOGGED-IN USER ID
 
         private int? GetUserId()
         {
@@ -807,7 +793,7 @@ namespace Employee.API.Controllers
             return int.TryParse(value, out var id) ? id : null;
         }
 
-        // 7. REQUEST MODELS
+        // REQUEST MODELS
 
         public class SignupRequest
         {

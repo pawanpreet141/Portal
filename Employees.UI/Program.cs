@@ -13,8 +13,10 @@ builder.Services
 builder.Services
     .AddHttpClient<HttpClientWrapper>(client =>
     {
+        //client.BaseAddress =
+        //    new Uri("https://localhost:44397/");
         client.BaseAddress =
-            new Uri("https://localhost:44397/");
+    new Uri("http://localhost:8081/");
     })
     .AddStandardResilienceHandler(options =>
     {

@@ -59,7 +59,7 @@ namespace employee.api.Controllers
                 StringComparison.OrdinalIgnoreCase);
         }
 
-        // 1. MANAGER ASSIGNS TARGET
+        //  MANAGER ASSIGNS TARGET
         // POST: api/SalesTarget/assign
 
         [HttpPost("assign")]
@@ -102,7 +102,7 @@ namespace employee.api.Controllers
         }
 
 
-        // 2. EMPLOYEE VIEWS OWN MONTHLY TARGET
+        // EMPLOYEE VIEWS OWN MONTHLY TARGET
         // GET: api/SalesTarget/my-target
 
         [HttpGet("my-target")]
@@ -184,7 +184,7 @@ namespace employee.api.Controllers
         }
 
 
-        // 3. SALES EMPLOYEE OR MANAGER ADDS SALES
+        // SALES EMPLOYEE OR MANAGER ADDS SALES
         // POST: api/SalesTarget/add-sale
 
         [HttpPost("add-sale")]
@@ -262,7 +262,7 @@ namespace employee.api.Controllers
         }
 
 
-        // 4. MANAGER VERIFIES SALES
+        // MANAGER VERIFIES SALES
         // PUT: api/SalesTarget/verify-sale/{id}
 
         [HttpPut("verify-sale/{id}")]
@@ -300,7 +300,7 @@ namespace employee.api.Controllers
             }
         }
 
-        // 5. MANAGER / ADMIN VIEW ALL TARGETS
+        //  MANAGER / ADMIN VIEW ALL TARGETS
         // GET: api/SalesTarget/all
 
         [HttpGet("all")]
@@ -336,7 +336,7 @@ namespace employee.api.Controllers
             }
         }
 
-        // 6. MANAGER / ADMIN VIEW INCENTIVES
+        //  MANAGER / ADMIN VIEW INCENTIVES
         // GET: api/SalesTarget/incentives
 
         [HttpGet("incentives")]
@@ -373,7 +373,7 @@ namespace employee.api.Controllers
             }
         }
 
-        // 7. EMPLOYEE VIEWS OWN INCENTIVE
+        // EMPLOYEE VIEWS OWN INCENTIVE
         // GET: api/SalesTarget/my-incentive
 
         [HttpGet("my-incentive")]
@@ -415,7 +415,7 @@ namespace employee.api.Controllers
             }
         }
 
-        // 8. MANAGER APPROVES INCENTIVE
+        // MANAGER APPROVES INCENTIVE
         // POST: api/SalesTarget/approve-incentive/{id}
 
         [HttpPost("approve-incentive/{id}")]
@@ -557,7 +557,7 @@ namespace employee.api.Controllers
 
 
 
-        // 10. EMPLOYEE VIEWS OWN SALES HISTORY
+        // EMPLOYEE VIEWS OWN SALES HISTORY
         // GET: api/SalesTarget/my-sales-history
         [HttpGet("my-sales-history")]
         public async Task<IActionResult> GetMySalesHistory()

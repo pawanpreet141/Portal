@@ -12,9 +12,6 @@
 
 <PageTitle>Submit Sales Record</PageTitle>
 
-@* <div class="container mt-4"> *@
-
-
     <div class="employee-dashboard">
 
     <!-- SIDEBAR -->
@@ -98,22 +95,6 @@
 
     <!-- MAIN CONTENT -->
     <main class="employee-main">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     <div class="card shadow-sm border-0">
 
@@ -226,15 +207,6 @@
                 </EditForm>
             }
 
-@*         </div>
-    </div>
-
-</div> *@
-
-
-
-
-
             </div>
         </div>
 
@@ -306,26 +278,6 @@
     }
 
 </div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 @code {
     private SalesTargetResponse? target;
@@ -440,17 +392,6 @@
         UserSession.Logout();
         Navigation.NavigateTo("/login", forceLoad: true);
     }
-
-
-
-
-
-
-
-
-
-
-
 
 }
 
